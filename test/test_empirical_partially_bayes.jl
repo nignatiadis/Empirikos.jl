@@ -395,3 +395,13 @@ end
         quantile_fit.prior,
     )
 end
+
+@testset "InverseScaledChiSquare support and variance" begin
+    d = Empirikos.InverseScaledChiSquare(1.5, 10.0)
+    @test minimum(d) == 0.0
+    @test maximum(d) == Inf
+    @test support(d) == support(InverseGamma(d))
+    @test var(d) ≈ quadgk(x -> abs2(x - mean(d)) * pdf(d, x), 0, Inf)[1]
+    @test var(d) ≈ std(d)^2
+    @test var(Empirikos.InverseScaledChiSquare(1.5, 3.0)) == Inf
+end

@@ -45,3 +45,6 @@ npmle_fit = fit(npmle, Zs)
 #plot(support(npmle_fit.prior), probs(npmle_fit.prior), series=:sticks)
 
 @test loglikelihood(Zs, npmle_fit.prior) ≈ -51.76 atol = 0.005
+
+@test string(Empirikos.NonCentralHypergeometricSample(1, 2, 3, 4; margin_entries = false)) ==
+    "HGeom({1/2}/{3/4}; θ)"

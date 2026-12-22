@@ -147,6 +147,7 @@ function Distributions.cdf(d::UniformNormal, x::Real)
     σ = d.σ
     a = d.a 
     b = d.b 
+    isinf(x) && return x > 0 ? one(float(σ)) : zero(float(σ)) # avoid Inf - Inf below
     right_limit = (x-a)/σ
     left_limit = (x-b)/σ
     improper_integral(u) = u*cdf(Normal(), u) + pdf(Normal(), u)

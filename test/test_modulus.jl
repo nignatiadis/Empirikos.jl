@@ -105,3 +105,21 @@ postmean_ci_01 = confint(amari, postmean_target, Zs; level=0.9)
 #X = [fill(1, length(Qs)) Qs]
 #X_hats = diag(X*inv(X'X)*X')
 #scatter( std.(Zs), X_hats)
+
+
+# AMARI with discretized samples of mixed response types (Int and Interval).
+# With Dictionaries >= 0.4.7, broadcasting over these returns a Vector{Any}.
+@testset "AMARI with discretized binomial samples" begin
+    discr = ExtendedFiniteGridDiscretizer(1:5)
+    Zs_binom = BinomialSample.([0, 1, 2, 3, 4, 5], 5)
+    Zs_discr = summarize(collect(discr.(Zs_binom)), [10, 20, 30, 25, 10, 5])
+    amari_discr = AMARI(
+        convexclass = DiscretePriorClass(0:0.1:1),
+        flocalization = Empirikos.ChiSquaredFLocalization(α = 0.01, discretizer = discr),
+        solver = Hypatia.Optimizer,
+        discretizer = discr,
+        modulus_model = Empirikos.ModulusModelWithF,
+    )
+    ci = confint(amari_discr, PosteriorMean(BinomialSample(3, 5)), Zs_discr)
+    @test 0 <= ci.lower < ci.upper <= 1
+end

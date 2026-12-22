@@ -498,7 +498,8 @@ function confint(Q::SteinMinimaxEstimator, target, Zs; level=0.95, tail=:both)
            error("Target has changed")
     α = 1- level
     _bias = Q.max_bias
-    _Qs = collect(Q.Q.(Zs))
+    # `identity.` narrows the eltype: with Dictionaries >= 0.4.7 this can be a Vector{Any}
+    _Qs = identity.(collect(Q.Q.(Zs)))
     _wts = StatsBase.weights(Zs)
     _se = std(_Qs, _wts; corrected=true)/sqrt(nobs(Zs))
     point_estimate = mean(_Qs, _wts)
@@ -597,14 +598,14 @@ function confint(method::AMARI, target::Empirikos.AbstractPosteriorTarget, Zs;
 
 
     fit_lower = fit_initialized!(method, target_lower, Zs) #SteinMinimax
-    Q_lower = collect(fit_lower.Q.(Zs))
+    Q_lower = identity.(collect(fit_lower.Q.(Zs)))
     confint_lower = confint(fit_lower, target_lower, Zs; level=level)
     max_bias_lower = confint_lower.maxbias
     var_Q_lower = abs2(confint_lower.se)
     estimate_lower = confint_lower.estimate
 
     fit_upper = fit_initialized!(method, target_upper, Zs)
-    Q_upper = collect(fit_upper.Q.(Zs))
+    Q_upper = identity.(collect(fit_upper.Q.(Zs)))
     confint_upper = confint(fit_upper, target_upper, Zs; level=level)
     max_bias_upper = confint_upper.maxbias
     var_Q_upper = abs2(confint_upper.se)

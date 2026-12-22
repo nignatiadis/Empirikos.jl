@@ -56,6 +56,15 @@ Z = location(num_target_gaussian)
 @test quadgk(μ-> likelihood(Z, μ)*μ*pdf(prior,μ), -Inf, +Inf)[1] ==
      Empirikos.compute_target(Empirikos.QuadgkQuadrature(), numerator(postmean_target), prior)
 
+# Second moment around c ≠ 0: quadrature should agree with the conjugate computation
+second_moment_num = numerator(Empirikos.PosteriorSecondMoment(StandardNormalSample(1.0), 0.7))
+@test Empirikos.compute_target(Empirikos.QuadgkQuadrature(), second_moment_num, prior) ≈ second_moment_num(prior)
+
+# Same, for a prior without a conjugate computation
+truncated_prior = truncated(Normal(0.5, 1.2), -1, 2)
+@test second_moment_num(truncated_prior) ≈
+    quadgk(μ -> (μ - 0.7)^2 * pdf(Normal(μ, 1), 1.0) * pdf(truncated_prior, μ), -1, 2)[1]
+
 _f_num_postmean_gaussian_quad(μ) = Empirikos.compute_target(Empirikos.QuadgkQuadrature(), numerator(postmean_target), Normal(μ))
 @test ForwardDiff.derivative(_f_num_postmean_gaussian_quad, 0.0) ≈ FiniteDifferences.central_fdm(5,1)(_f_num_postmean_gaussian_quad, 0.0)
 @test ForwardDiff.derivative(_f_num_postmean_gaussian_quad, -2.0) ≈ FiniteDifferences.central_fdm(5,1)(_f_num_postmean_gaussian_quad, -2.0)
