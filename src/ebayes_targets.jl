@@ -77,6 +77,30 @@ end
 
 
 
+"""
+    by_quadrature(target, prior; kwargs...)
+
+Compute `target(prior)` by integrating (or summing) against the prior. This never uses conjugacy or
+closed-form shortcuts, so it serves as an independent check of `target(prior)`. It is slower, and
+can underflow when the sample is far from the prior. `kwargs` are passed to `quadgk`.
+"""
+function by_quadrature(target::LinearEBayesTarget, prior::ContinuousUnivariateDistribution; kwargs...)
+    _interval = intersect(_support(target), _support(prior))
+    quadgk(μ -> target(μ) * pdf(prior, μ), leftendpoint(_interval), rightendpoint(_interval); kwargs...)[1]
+end
+
+by_quadrature(target::LinearEBayesTarget, prior::Dirac; kwargs...) = target(prior.value)
+
+by_quadrature(target::LinearEBayesTarget, prior::DiscreteNonParametric; kwargs...) =
+    sum(p * target(μ) for (μ, p) in zip(support(prior), probs(prior)))
+
+by_quadrature(target::LinearEBayesTarget, prior::MixtureModel; kwargs...) =
+    sum(p * by_quadrature(target, c; kwargs...) for (p, c) in zip(probs(prior), components(prior)))
+
+by_quadrature(target::AbstractPosteriorTarget, prior; kwargs...) =
+    by_quadrature(numerator(target), prior; kwargs...) / by_quadrature(denominator(target), prior; kwargs...)
+
+
 Base.@kwdef struct AffineTransformedLinearTarget{T, I, S} <: LinearEBayesTarget
     a::I = 0
     b::S = 1
