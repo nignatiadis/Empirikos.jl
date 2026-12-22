@@ -48,3 +48,9 @@ marg_u = Empirikos.marginalize(Z, u)
 
 @test exp(logpdf(marg_u, response(Z))) ≈ post_mean_denominator
 
+@testset "UniformNormal cdf at ±Inf" begin
+    d = marginalize(StandardNormalSample(0.0), Uniform(-1.0, 2.0))
+    @test cdf(d, -Inf) == 0.0
+    @test cdf(d, Inf) == 1.0
+    @test cdf(d, 0.7) ≈ quadgk(x -> pdf(d, x), -Inf, 0.7)[1]
+end

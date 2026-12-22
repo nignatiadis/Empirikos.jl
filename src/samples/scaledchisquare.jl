@@ -54,6 +54,8 @@ function InverseScaledChiSquare(d::Distributions.InverseGamma)
     InverseScaledChiSquare(σ², ν)
 end
 
+Distributions.@distr_support InverseScaledChiSquare 0.0 Inf
+
 # Move all of the below to a macro?
 function Distributions.pdf(d::InverseScaledChiSquare, x::Real)
    pdf(InverseGamma(d), x)
@@ -75,6 +77,10 @@ end
 
 function Distributions.mean(d::InverseScaledChiSquare)
     Distributions.mean(InverseGamma(d))
+end
+
+function Distributions.var(d::InverseScaledChiSquare)
+    Distributions.var(InverseGamma(d))
 end
 
 function Distributions.std(d::InverseScaledChiSquare)
