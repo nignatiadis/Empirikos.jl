@@ -57,7 +57,7 @@ end
 
 
 function Base.show(io::IO, Z::NonCentralHypergeometricSample)
-    print(io, "HGeom({", Z.Z₁, "/", Z.X₁, "}/{", Z.Z₂, "/", Z.Z₂, "}; θ)")
+    print(io, "HGeom({", Z.Z₁, "/", Z.X₁, "}/{", Z.Z₂, "/", Z.X₂, "}; θ)")
 end
 
 
