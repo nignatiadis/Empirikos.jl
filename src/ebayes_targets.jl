@@ -376,8 +376,8 @@ function compute_target(::Conjugate, postmoment::PosteriorSecondMoment, Z::EBaye
     var(_post) + abs2(mean(_post) - c)
 end
 
-function (postmean::PosteriorSecondMoment)(μ::Number)
-    abs2(μ)
+function (postmoment::PosteriorSecondMoment)(μ::Number)
+    abs2(μ - postmoment.c)
 end
 
 
