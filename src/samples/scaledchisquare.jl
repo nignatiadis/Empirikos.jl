@@ -97,9 +97,7 @@ end
 
 # Conjugate computations
 
-function default_target_computation(::BasicPosteriorTarget, ::ScaledChiSquareSample, ::InverseScaledChiSquare)
-    Conjugate()
-end
+has_posterior(::ScaledChiSquareSample, ::InverseScaledChiSquare) = true
 
  function marginalize(Z::ScaledChiSquareSample, prior::InverseScaledChiSquare)
     σ² = prior.σ²

@@ -24,58 +24,63 @@ _support(::LinearEBayesTarget) = Interval(-Inf, +Inf)
 location(::LinearEBayesTarget) = nothing
 
 
-abstract type AbstractTargetComputation end
+#---------------------------------------------------------------------------------------
+# How targets are evaluated
+#
+# Posterior targets: get the posterior, then summarize it.
+#   has_posterior(Z, prior)        do we know the posterior? Declared next to `posterior`.
+#   posterior_value(target, post)  summarize it. Default: integrate target(μ) against `post`.
+# Linear targets: integrate target(μ) against the prior, unless there is a shortcut.
+#
+# So a new target only needs target(μ::Number). Shortcuts are optional.
+#---------------------------------------------------------------------------------------
 
-struct Conjugate <: AbstractTargetComputation end
-struct NumeratorOfConjugate <: AbstractTargetComputation end
-struct QuadgkQuadrature <: AbstractTargetComputation end
+(target::EBayesTarget)(prior) = evaluate(target, prior)
 
-struct LinearOverLinear{N,D} <: AbstractTargetComputation
-    num::N
-    denom::D
+"""
+    has_posterior(Z::EBayesSample, prior)
+
+Whether `posterior(Z, prior)` is available in closed form.
+"""
+has_posterior(Z, prior) = false
+
+# Do not compute numerator / denominator if the posterior is known: it is 0/0 far in the tails.
+function evaluate(target::AbstractPosteriorTarget, prior)
+    Z = location(target)
+    if has_posterior(Z, prior)
+        posterior_value(target, posterior(Z, prior))
+    else
+        numerator(target)(prior) / denominator(target)(prior)
+    end
 end
 
-Base.numerator(lin::LinearOverLinear) = lin.num
-Base.denominator(lin::LinearOverLinear) = lin.denom
+evaluate(target::LinearEBayesTarget, prior) = by_quadrature(target, prior)
 
+# Only reached if there is no method target(μ::Number).
+evaluate(target::AbstractPosteriorTarget, ::Number) = _throw_not_pointwise(target)
+evaluate(target::LinearEBayesTarget, ::Number) = _throw_not_pointwise(target)
 
+_throw_not_pointwise(target) =
+    throw(ArgumentError("$(nameof(typeof(target))) is not defined pointwise, i.e., as a function of μ."))
 
-function (target::EBayesTarget)(prior)
-    _loc = location(target) #TODO What about targets w/o location -> make it a trait!
-    _comp = default_target_computation(target, _loc, prior)
-    compute_target(_comp, target, _loc, prior)
-end
+"""
+    posterior_value(target, post)
 
-function compute_target(comp::AbstractTargetComputation, target, prior)
-    compute_target(comp, target, location(target), prior)
-end
+Value of a posterior `target` when the posterior distribution is `post`. By default, this is the
+expectation of `target(μ)` for `μ ~ post`. Add a method to provide a shortcut.
+"""
+posterior_value(target, post) = posterior_expectation(target, post)
 
+posterior_expectation(target, post::Dirac) = target(post.value)
 
+posterior_expectation(target, post::DiscreteNonParametric) =
+    sum(p * target(μ) for (μ, p) in zip(support(post), probs(post)))
 
-function default_target_computation(target::LinearEBayesTarget, sample, prior)
-    QuadgkQuadrature()
-end
+posterior_expectation(target, post::MixtureModel) =
+    sum(p * posterior_value(target, c) for (p, c) in zip(probs(post), components(post)))
 
-function default_target_computation(target::AbstractPosteriorTarget, sample, prior)
-    LinearOverLinear(nothing, nothing)
-end
-
-function compute_target(lin::LinearOverLinear, target::AbstractPosteriorTarget, sample, prior)
-    # TODO: Actually take advantage of options in LinearOverLinear fields
-    _num = numerator(target)(prior)
-    _denom = denominator(target)(prior)
-    _num/_denom
-end
-
-# TODO: Allow setting tolerances.
-function compute_target(lin::QuadgkQuadrature, target::LinearEBayesTarget, sample, prior::ContinuousUnivariateDistribution)
-   _interval = intersect(_support(target), _support(prior))
-   _lower = leftendpoint(_interval)
-   _upper = rightendpoint(_interval)
-   quadgk( μ -> target(μ)*pdf(prior,μ), _lower, _upper)[1]
-end
-
-
+posterior_expectation(target, post::ContinuousUnivariateDistribution) =
+    quadgk(μ -> target(μ) * pdf(post, μ), minimum(post), maximum(post))[1]
 
 """
     by_quadrature(target, prior; kwargs...)
@@ -235,14 +240,14 @@ end
 
 location(target::PosteriorTargetNumerator) = location(target.posterior_target)
 
-function default_target_computation(target::PosteriorTargetNumerator{<:BasicPosteriorTarget}, sample, prior)
-    _post_target = default_target_computation(target.posterior_target, sample, prior)
-    _post_target == Conjugate() ? NumeratorOfConjugate() : QuadgkQuadrature()
-end
-
-function compute_target(::NumeratorOfConjugate, post_numerator::PosteriorTargetNumerator, sample, prior)
-    _post = post_numerator.posterior_target
-    post_numerator.posterior_target(prior) * denominator(_post)(prior)
+# The numerator is linear in the prior, which is what optimization over priors needs.
+function evaluate(post_numerator::PosteriorTargetNumerator, prior)
+    target = post_numerator.posterior_target
+    if has_posterior(location(target), prior)
+        target(prior) * denominator(target)(prior)
+    else
+        by_quadrature(post_numerator, prior)
+    end
 end
 
 function (post_numerator::PosteriorTargetNumerator)(μ::Number)
@@ -311,13 +316,7 @@ struct PosteriorDensity{T,S} <: BasicPosteriorTarget
     μ::S
 end
 
-function compute_target(::Conjugate, target::PosteriorDensity, Z::EBayesSample, prior)
-    pdf(posterior(Z, prior), target.μ)
-end
-
-function (target::PosteriorDensity)(μ::Number)
-    one(Float64)
-end
+posterior_value(target::PosteriorDensity, post) = pdf(post, target.μ)
 
 
 
@@ -335,9 +334,7 @@ struct PosteriorMean{T} <: BasicPosteriorTarget
     Z::T
 end
 
-function compute_target(::Conjugate, postmean::PosteriorMean, Z::EBayesSample, prior)
-    mean(posterior(Z, prior))
-end
+posterior_value(::PosteriorMean, post) = mean(post)
 
 function (postmean::PosteriorMean)(μ::Number)
     μ
@@ -362,10 +359,10 @@ struct SymmetrizedPosteriorMean{T} <: BasicPosteriorTarget
     Z::T
 end
 
-function compute_target(::Conjugate, target::SymmetrizedPosteriorMean, Z::EBayesSample, prior)
-    reflected_prior = -1*prior
-    symm_prior = MixtureModel([prior, reflected_prior], [0.5, 0.5])
-    return compute_target(Conjugate(), PosteriorMean(Z), Z, symm_prior)
+# Symmetrizes the prior, so knowing the posterior under `prior` is not enough.
+function evaluate(target::SymmetrizedPosteriorMean, prior)
+    symm_prior = MixtureModel([prior, -1*prior], [0.5, 0.5])
+    mean(posterior(location(target), symm_prior))
 end
 function (target::SymmetrizedPosteriorMean)(μ::Number)
     μ 
@@ -394,11 +391,7 @@ end
 
 PosteriorSecondMoment(z) = PosteriorSecondMoment(z, zero(Float64))
 
-function compute_target(::Conjugate, postmoment::PosteriorSecondMoment, Z::EBayesSample, prior)
-    _post = posterior(Z, prior)
-    c = postmoment.c
-    var(_post) + abs2(mean(_post) - c)
-end
+posterior_value(target::PosteriorSecondMoment, post) = var(post) + abs2(mean(post) - target.c)
 
 function (postmoment::PosteriorSecondMoment)(μ::Number)
     abs2(μ - postmoment.c)
@@ -420,9 +413,7 @@ struct PosteriorVariance{T} <: BasicPosteriorTarget
 end
 PosteriorVariance() = PosteriorVariance(missing)
 
-function compute_target(::Conjugate, postmean::PosteriorVariance, Z::EBayesSample, prior)
-    var(posterior(Z, prior))
-end
+posterior_value(::PosteriorVariance, post) = var(post)
 
 Base.numerator(::PosteriorVariance) = throw("Posterior Variance is not fractional.")
 Base.denominator(::PosteriorVariance) = throw("Posterior Variance is not fractional.")
@@ -444,9 +435,7 @@ struct PosteriorProbability{T,S} <: BasicPosteriorTarget
 end
 
 
-function compute_target(::Conjugate, postprob::PosteriorProbability, Z::EBayesSample, prior)
-    StatsDiscretizations.pdf(posterior(Z, prior), postprob.s)
-end
+posterior_value(target::PosteriorProbability, post) = StatsDiscretizations.pdf(post, target.s)
 
 function (postprob::PosteriorProbability{T, <:Interval})(μ::Number) where {T}
     _interval = postprob.s
@@ -487,21 +476,6 @@ struct SignAgreementProbability{T} <: BasicPosteriorTarget
     Z::T
 end
 
-location(target::SignAgreementProbability) = target.Z
-
-function (target::SignAgreementProbability)(prior::Distribution)
-    z = target.Z.Z
-    num_val = numerator(target)(prior)
-    den_val = denominator(target)(prior)
-    return num_val / den_val
-end
-
-
-struct SignAgreementProbabilityNumerator{T} <: LinearEBayesTarget
-    Z::T
-end
-Base.numerator(t::SignAgreementProbability) = SignAgreementProbabilityNumerator(location(t))
-
 """
     ReplicationProbability(Z::EBayesSample) <: AbstractPosteriorTarget
 
@@ -523,20 +497,11 @@ and for normal samples we define a right-continuous extension, setting it equal 
 """
 struct ReplicationProbability{T} <: BasicPosteriorTarget
     Z::T
+    function ReplicationProbability(Z::T) where {T}
+        _check_z_score(Z)
+        new{T}(Z)
+    end
 end
-location(target::ReplicationProbability) = target.Z
-
-function (target::ReplicationProbability)(prior::Distribution)
-    num_val = numerator(target)(prior)
-    den_val = denominator(target)(prior)
-    return num_val / den_val
-end
-
-struct ReplicationProbability_num{T} <: LinearEBayesTarget
-    Z::T
-end
-
-Base.numerator(t::ReplicationProbability) = ReplicationProbability_num(location(t))
 
 """
     FutureCoverageProbability(Z::EBayesSample) <: AbstractPosteriorTarget
@@ -554,21 +519,14 @@ P_{G}{Z \\in Z' \\pm 1.96 \\mid Z=z}
 """
 struct FutureCoverageProbability{T} <: BasicPosteriorTarget
     Z::T
-end
-location(target::FutureCoverageProbability) = target.Z
-
-
-function (target::FutureCoverageProbability)(prior::Distribution)
-    num_val = numerator(target)(prior)
-    den_val = denominator(target)(prior)
-    return num_val / den_val
+    function FutureCoverageProbability(Z::T) where {T}
+        _check_z_score(Z)
+        new{T}(Z)
+    end
 end
 
-struct FutureCoverageProbabilityNumerator{T} <: LinearEBayesTarget
-    Z::T
-end
-
-Base.numerator(t::FutureCoverageProbability) = FutureCoverageProbabilityNumerator(location(t))
+_check_z_score(Z) = isone(nuisance_parameter(Z)) ||
+    throw(ArgumentError("This target is only defined for z-scores, i.e., samples with σ = 1."))
 
 # Some additional linear targets that we keep unexported for now.
 

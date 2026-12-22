@@ -47,9 +47,7 @@ end
 
 # Conjugate computations
 
-function default_target_computation(::BasicPosteriorTarget, ::PoissonSample, ::Gamma)
-    Conjugate()
-end
+has_posterior(::PoissonSample, ::Gamma) = true
 
 function marginalize(Z::PoissonSample, prior::Gamma)
     E = nuisance_parameter(Z)

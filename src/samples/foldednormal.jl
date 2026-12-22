@@ -179,12 +179,7 @@ end
 
 
 
-function default_target_computation(::BasicPosteriorTarget,
-    ::FoldedNormalSample,
-    ::Normal
-)
-    Conjugate()
-end
+has_posterior(::FoldedNormalSample, ::Union{Normal, Uniform}) = true
 
 # perhaps this can apply to more general folded samples.
 
@@ -212,7 +207,7 @@ end
 Compute the posterior distribution for a folded normal observation by considering both possible 
 signs of the original observation, weighted by their marginal probabilities under the prior.
 """
-function posterior(Z::FoldedNormalSample, prior::Normal)
+function posterior(Z::FoldedNormalSample, prior::Union{Normal, Uniform})
     Z_unfolded_positive = NormalSample(Z; positive_sign = true)
     Z_unfolded_negative = NormalSample(Z; positive_sign = false)
 
@@ -256,65 +251,19 @@ function marginalize(Z::FoldedNormalSample, prior::Uniform)
     fold(unif_normal)
 end
 
-function (t::SignAgreementProbabilityNumerator{<:FoldedNormalSample})(prior::Distribution)
-    z_val = t.Z.Z
-    Z_plus = NormalSample(t.Z)
-    Z_minus = NormalSample(t.Z; positive_sign=false)
-    
-    positive_set = Interval{:open,:open}(0.0, Inf)
-    negative_set = Interval{:open,:open}(-Inf, 0.0)
-    prob_positive = numerator(PosteriorProbability(Z_plus, positive_set))(prior)
-    prob_negative = numerator(PosteriorProbability(Z_minus, negative_set))(prior)
-    
-    prob_positive + prob_negative
+# Targets that depend on the sign of Z: average over the two possible signs, given |Z|.
+const SignedTarget{T} = Union{SignAgreementProbability{T}, ReplicationProbability{T}, FutureCoverageProbability{T}}
+
+with_sample(::SignAgreementProbability, Z) = SignAgreementProbability(Z)
+with_sample(::ReplicationProbability, Z) = ReplicationProbability(Z)
+with_sample(::FutureCoverageProbability, Z) = FutureCoverageProbability(Z)
+
+function evaluate(target::SignedTarget{<:FoldedNormalSample}, prior)
+    Z_plus = NormalSample(target.Z; positive_sign = true)
+    Z_minus = NormalSample(target.Z; positive_sign = false)
+    prob_plus = logistic(logpdf(prior, Z_plus) - logpdf(prior, Z_minus))
+
+    prob_plus * with_sample(target, Z_plus)(prior) + (1 - prob_plus) * with_sample(target, Z_minus)(prior)
 end
 
-
-function (t::ReplicationProbability_num{<:FoldedNormalSample})(prior::Distribution)
-    z_abs = t.Z.Z 
-    lower = Distributions.minimum(prior)
-    upper = Distributions.maximum(prior)
-    term_plus, _ = quadgk(μ -> begin
-        pdf(Normal(μ, 1), z_abs) * ccdf(Normal(μ, 1), 1.96) * pdf(prior, μ)
-    end, lower, upper)
-    
-    term_minus, _ = quadgk(μ -> begin
-        pdf(Normal(μ, 1), -z_abs) * cdf(Normal(μ, 1), -1.96) * pdf(prior, μ)
-    end, lower, upper)
-    
-    return term_plus + term_minus
-end
-
-function (t::FutureCoverageProbabilityNumerator{<:FoldedNormalSample})(prior::Normal)
-    z_abs = t.Z.Z
-    μ = mean(prior)
-    τ = std(prior)
-    z = z_abs
-    σ = sqrt(1 + τ^2 / (1 + τ^2))
-    mplus  = (τ^2 * z + μ) / (1 + τ^2)
-    mminus = (-τ^2 * z + μ) / (1 + τ^2)
-    σm = sqrt(1 + τ^2)
-    fz   = pdf(Normal(μ, σm),  z)
-    fneg = pdf(Normal(μ, σm), -z)
-
-    prob_plus  = cdf(Normal(mplus,  σ),  z + 1.96) - cdf(Normal(mplus,  σ),  z - 1.96)
-    prob_minus =  cdf(Normal(mminus, σ), -z + 1.96) - cdf(Normal(mminus, σ), -z - 1.96)
-
-    num = fz * prob_plus + fneg * prob_minus
-    return num
-end
-
-function (t::FutureCoverageProbabilityNumerator{<:FoldedNormalSample})(prior::Distribution)
-    z_abs = t.Z.Z
-    lower = Distributions.minimum(prior)
-    upper = Distributions.maximum(prior)
-    term_plus, _ = quadgk(μ -> begin
-        pdf(Normal(μ, 1), z_abs) * (cdf(Normal(μ, 1), z_abs+1.96) - cdf(Normal(μ, 1), z_abs-1.96)) * pdf(prior, μ)
-    end, lower, upper)
-    
-    term_minus, _ = quadgk(μ -> begin
-        pdf(Normal(μ, 1), -z_abs) * (cdf(Normal(μ, 1), -z_abs+1.96) - cdf(Normal(μ, 1), -z_abs-1.96)) * pdf(prior, μ)
-    end, lower, upper)
-    
-    return term_plus + term_minus
-end
+(target::SignedTarget{<:FoldedNormalSample})(μ::Number) = evaluate(target, Dirac(μ))

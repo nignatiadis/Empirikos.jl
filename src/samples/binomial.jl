@@ -56,9 +56,7 @@ end
 #---------- Beta Binomial Conjugacy-------------------------------------
 #-----------------------------------------------------------------------
 
-function default_target_computation(::BasicPosteriorTarget,::BinomialSample, ::Beta)
-    Conjugate()
-end
+has_posterior(::BinomialSample, ::Beta) = true
 
 function marginalize(Z::BinomialSample, prior::Beta)
     (; α, β) = prior

@@ -27,7 +27,7 @@ const SAMPLE_PRIOR_PAIRS = [
 ]
 
 @testset "Posterior and linear targets: $(typeof(Z).name.name), $(typeof(G).name.name)" for (Z, G) in SAMPLE_PRIOR_PAIRS
-    for target in (PosteriorMean(Z), PosteriorSecondMoment(Z, 0.3), PosteriorProbability(Z, Interval(0.2, 1.7)))
+    for target in (PosteriorMean(Z), PosteriorSecondMoment(Z, 0.3), PosteriorProbability(Z, Interval(0.2, 1.7)), 2.0 * PosteriorMean(Z))
         @test target(G) ≈ by_quadrature(target, G) rtol = 1e-6
         @test numerator(target)(G) ≈ by_quadrature(numerator(target), G) rtol = 1e-6
     end
@@ -67,7 +67,7 @@ end
     @test PosteriorSecondMoment(Z, 0.3)(DISCRETE_PRIOR) ≈ 1.7^2
 end
 
-# Targets without a pointwise definition in the package: write h(μ) = E[· | μ, Z] by hand.
+# Write h(μ) = E[· | μ, Z] by hand, to have a check that does not depend on the package.
 struct HandWrittenTarget{T,F} <: Empirikos.BasicPosteriorTarget
     Z::T
     h::F
@@ -97,21 +97,33 @@ end
     replication = HandWrittenTarget(Z, h_replication)
     coverage = HandWrittenTarget(Z, h_coverage)
 
-    for G in NORMAL_PRIORS
+    for G in [NORMAL_PRIORS; DISCRETE_PRIOR; Dirac(0.7); Uniform(-1, 3)]
         @test Empirikos.ReplicationProbability(Z)(G) ≈ by_quadrature(replication, G) rtol = 1e-6
         @test Empirikos.FutureCoverageProbability(Z)(G) ≈ by_quadrature(coverage, G) rtol = 1e-6
     end
-
-    # Discrete priors currently give 0
-    @test_broken Empirikos.ReplicationProbability(Z)(DISCRETE_PRIOR) ≈ by_quadrature(replication, DISCRETE_PRIOR)
-    @test_broken Empirikos.FutureCoverageProbability(Z)(DISCRETE_PRIOR) ≈ by_quadrature(coverage, DISCRETE_PRIOR)
 end
 
 @testset "A new target only needs h(μ)" begin
     target = HandWrittenTarget(NormalSample(1.5, 1.0), cos)
     @test by_quadrature(target, Normal(0, 1)) ≈ exp(-1 / 4) * cos(0.75)
     @test by_quadrature(target, Laplace(0, 1)) ≈ 0.51997718998 rtol = 1e-6
-    for G in [NORMAL_PRIORS; DISCRETE_PRIOR; Laplace(0, 1)]
-        @test_broken target(G) ≈ by_quadrature(target, G)
+    for G in [NORMAL_PRIORS; DISCRETE_PRIOR; Dirac(0.7); Uniform(-1, 3)]
+        @test target(G) ≈ by_quadrature(target, G)
+        @test numerator(target)(G) ≈ by_quadrature(numerator(target), G)
     end
+    # The marginal density is not implemented for this prior
+    @test_broken target(Laplace(0, 1)) ≈ by_quadrature(target, Laplace(0, 1))
+end
+
+@testset "z-score targets require σ = 1" begin
+    for Z in (NormalSample(1.5, 2.0), FoldedNormalSample(1.5, 2.0))
+        @test_throws ArgumentError Empirikos.ReplicationProbability(Z)
+        @test_throws ArgumentError Empirikos.FutureCoverageProbability(Z)
+    end
+end
+
+@testset "Targets that are not a function of μ say so" begin
+    Z = NormalSample(1.5, 1.0)
+    @test_throws ArgumentError Empirikos.PosteriorDensity(Z, 0.4)(0.4)
+    @test_throws ArgumentError by_quadrature(Empirikos.PosteriorDensity(Z, 0.4), Normal())
 end
