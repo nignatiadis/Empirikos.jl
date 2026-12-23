@@ -56,14 +56,12 @@ end
 #---------- Beta Binomial Conjugacy-------------------------------------
 #-----------------------------------------------------------------------
 
-has_posterior(::BinomialSample, ::Beta) = true
-
 function marginalize(Z::BinomialSample, prior::Beta)
     (; α, β) = prior
     BetaBinomial(ntrials(Z), α, β)
 end
 
-function posterior(Z::BinomialSample, prior::Beta)
+function posterior(Z::BinomialSample{<:Number}, prior::Beta)
     Beta(prior.α + response(Z), prior.β + ntrials(Z) - response(Z))
 end
 

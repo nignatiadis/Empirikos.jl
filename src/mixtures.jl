@@ -15,8 +15,6 @@ Base.rand(rng::Random.AbstractRNG, d::ContinuousDirac) = d.value
 
 const GDirac{T} = Union{ContinuousDirac{T}, Dirac{T}}
 
-has_posterior(::EBayesSample, ::GDirac) = true
-
 function marginalize(Z::EBayesSample, G::GDirac)
     likelihood_distribution(Z, G.value)
 end
@@ -30,15 +28,11 @@ const BivariateContinuousDirac{T} = Distributions.ProductDistribution{1,0, Tuple
 const BivariateGDirac{T} = Union{BivariateDirac{T},  BivariateContinuousDirac{T}}
 
 
-has_posterior(::EBayesSample, ::BivariateGDirac) = true
-
 #function posterior(::EBayesSample, G::BivariateGDirac)
 #    G
 #end
 
 
-
-has_posterior(::EBayesSample, ::DiscreteNonParametric) = true
 
 
 
@@ -58,8 +52,6 @@ function posterior(Z::EBayesSample, prior::DiscreteNonParametric)
     posterior_πs = exp.(log_posterior_πs .- log_normalizer)
     DiscreteNonParametric(support(prior), posterior_πs)
 end
-
-has_posterior(Z::EBayesSample, prior::MixtureModel) = all(c -> has_posterior(Z, c), components(prior))
 
 
 function marginalize(Z::EBayesSample, prior::MixtureModel)

@@ -175,12 +175,12 @@ end
     prior = Normal(1, 2)
     Zp = NormalSample(4.0, 1)
     tp = Empirikos.SignAgreementProbability(Zp)
-    @test numerator(tp)(prior) ==
+    @test numerator(tp)(prior) ≈
           numerator(Empirikos.PosteriorProbability(Zp, Interval{:open,:open}(0.0, Inf)))(prior)
 
     Zn = NormalSample(-4.0, 1)
     tn = Empirikos.SignAgreementProbability(Zn)
-    @test numerator(tn)(prior) ==
+    @test numerator(tn)(prior) ≈
           numerator(Empirikos.PosteriorProbability(Zn, Interval{:open,:open}(-Inf, 0.0)))(prior)
 
     #test for Normal prior (Normal sample)

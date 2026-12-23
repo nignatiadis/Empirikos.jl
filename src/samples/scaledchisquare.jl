@@ -97,14 +97,12 @@ end
 
 # Conjugate computations
 
-has_posterior(::ScaledChiSquareSample, ::InverseScaledChiSquare) = true
-
  function marginalize(Z::ScaledChiSquareSample, prior::InverseScaledChiSquare)
     σ² = prior.σ²
     Distributions.AffineDistribution{typeof(σ²)}(zero(σ²), σ², FDist(Z.ν, prior.ν))
 end
 
-function posterior(Z::ScaledChiSquareSample, prior::InverseScaledChiSquare)
+function posterior(Z::ScaledChiSquareSample{<:Number}, prior::InverseScaledChiSquare)
     aggregate_ν = Z.ν + prior.ν
     aggregate_σ² = (Z.Z * Z.ν  +  prior.σ² * prior.ν) / aggregate_ν
     InverseScaledChiSquare(aggregate_σ², aggregate_ν)

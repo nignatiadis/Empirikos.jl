@@ -179,8 +179,6 @@ end
 
 
 
-has_posterior(::FoldedNormalSample, ::Union{Normal, Uniform}) = true
-
 # perhaps this can apply to more general folded samples.
 
 """
@@ -207,7 +205,7 @@ end
 Compute the posterior distribution for a folded normal observation by considering both possible 
 signs of the original observation, weighted by their marginal probabilities under the prior.
 """
-function posterior(Z::FoldedNormalSample, prior::Union{Normal, Uniform})
+function posterior(Z::FoldedNormalSample{<:Number}, prior::Union{Normal, Uniform})
     Z_unfolded_positive = NormalSample(Z; positive_sign = true)
     Z_unfolded_negative = NormalSample(Z; positive_sign = false)
 
@@ -252,18 +250,26 @@ function marginalize(Z::FoldedNormalSample, prior::Uniform)
 end
 
 # Targets that depend on the sign of Z: average over the two possible signs, given |Z|.
-const SignedTarget{T} = Union{SignAgreementProbability{T}, ReplicationProbability{T}, FutureCoverageProbability{T}}
+function (target::SignedPosteriorTarget{<:FoldedNormalSample})(prior::Distribution)
+    target_plus = @set target.Z = NormalSample(target.Z; positive_sign = true)
+    target_minus = @set target.Z = NormalSample(target.Z; positive_sign = false)
+    prob_plus = logistic(logpdf(prior, target_plus.Z) - logpdf(prior, target_minus.Z))
 
-with_sample(::SignAgreementProbability, Z) = SignAgreementProbability(Z)
-with_sample(::ReplicationProbability, Z) = ReplicationProbability(Z)
-with_sample(::FutureCoverageProbability, Z) = FutureCoverageProbability(Z)
-
-function evaluate(target::SignedTarget{<:FoldedNormalSample}, prior)
-    Z_plus = NormalSample(target.Z; positive_sign = true)
-    Z_minus = NormalSample(target.Z; positive_sign = false)
-    prob_plus = logistic(logpdf(prior, Z_plus) - logpdf(prior, Z_minus))
-
-    prob_plus * with_sample(target, Z_plus)(prior) + (1 - prob_plus) * with_sample(target, Z_minus)(prior)
+    prob_plus * target_plus(prior) + (1 - prob_plus) * target_minus(prior)
 end
 
-(target::SignedTarget{<:FoldedNormalSample})(μ::Number) = evaluate(target, Dirac(μ))
+(target::SignedPosteriorTarget{<:FoldedNormalSample})(μ::Number) = target(Dirac(μ))
+
+# Symmetrizing the prior means that, given |Z|, μ has the posterior given Z or minus the posterior given -Z.
+function (target::SymmetrizedPosteriorMean{<:AbstractNormalSample{<:Number}})(prior::Distribution)
+    Z = target.Z
+    Z_flipped = @set Z.Z = -Z.Z
+    prob = logistic(logpdf(prior, Z) - logpdf(prior, Z_flipped))
+
+    prob * PosteriorMean(Z)(prior) - (1 - prob) * PosteriorMean(Z_flipped)(prior)
+end
+
+(target::SymmetrizedPosteriorMean{<:AbstractNormalSample{<:Number}})(μ::Number) = target(Dirac(μ))
+
+# Marginal density of |Z|
+Base.denominator(target::SymmetrizedPosteriorMean) = MarginalDensity(FoldedNormalSample(target.Z))

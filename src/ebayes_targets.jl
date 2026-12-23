@@ -28,39 +28,19 @@ location(::LinearEBayesTarget) = nothing
 # How targets are evaluated
 #
 # Posterior targets: get the posterior, then summarize it.
-#   has_posterior(Z, prior)        do we know the posterior? Declared next to `posterior`.
-#   posterior_value(target, post)  summarize it. Default: integrate target(μ) against `post`.
-# Linear targets: integrate target(μ) against the prior, unless there is a shortcut.
+# Linear targets: integrate target(μ) against the prior.
 #
-# So a new target only needs target(μ::Number). Shortcuts are optional.
+# A new target only needs target(μ::Number). A method of `posterior_value` provides a shortcut.
+# `posterior(Z, prior)` always works: it is numerical if there is no closed form.
 #---------------------------------------------------------------------------------------
 
-(target::EBayesTarget)(prior) = evaluate(target, prior)
+(target::AbstractPosteriorTarget)(prior::Distribution) =
+    posterior_value(target, posterior(location(target), prior))
 
-"""
-    has_posterior(Z::EBayesSample, prior)
+(target::LinearEBayesTarget)(prior::Distribution) = by_quadrature(target, prior)
 
-Whether `posterior(Z, prior)` is available in closed form.
-"""
-has_posterior(Z, prior) = false
-
-# Do not compute numerator / denominator if the posterior is known: it is 0/0 far in the tails.
-function evaluate(target::AbstractPosteriorTarget, prior)
-    Z = location(target)
-    if has_posterior(Z, prior)
-        posterior_value(target, posterior(Z, prior))
-    else
-        numerator(target)(prior) / denominator(target)(prior)
-    end
-end
-
-evaluate(target::LinearEBayesTarget, prior) = by_quadrature(target, prior)
-
-# Only reached if there is no method target(μ::Number).
-evaluate(target::AbstractPosteriorTarget, ::Number) = _throw_not_pointwise(target)
-evaluate(target::LinearEBayesTarget, ::Number) = _throw_not_pointwise(target)
-
-_throw_not_pointwise(target) =
+# Only reached if the target does not define target(μ::Number).
+(target::EBayesTarget)(::Number) =
     throw(ArgumentError("$(nameof(typeof(target))) is not defined pointwise, i.e., as a function of μ."))
 
 """
@@ -69,18 +49,14 @@ _throw_not_pointwise(target) =
 Value of a posterior `target` when the posterior distribution is `post`. By default, this is the
 expectation of `target(μ)` for `μ ~ post`. Add a method to provide a shortcut.
 """
-posterior_value(target, post) = posterior_expectation(target, post)
+posterior_value(target, post) = expectation(target, post)
 
-posterior_expectation(target, post::Dirac) = target(post.value)
-
-posterior_expectation(target, post::DiscreteNonParametric) =
-    sum(p * target(μ) for (μ, p) in zip(support(post), probs(post)))
-
-posterior_expectation(target, post::MixtureModel) =
-    sum(p * posterior_value(target, c) for (p, c) in zip(probs(post), components(post)))
-
-posterior_expectation(target, post::ContinuousUnivariateDistribution) =
-    quadgk(μ -> target(μ) * pdf(post, μ), minimum(post), maximum(post))[1]
+# E[h(μ)] for μ ~ dbn
+expectation(h, dbn::Dirac) = h(dbn.value)
+expectation(h, dbn::DiscreteNonParametric) = sum(p * h(μ) for (μ, p) in zip(support(dbn), probs(dbn)))
+expectation(h, dbn::ContinuousUnivariateDistribution) = quadgk(μ -> h(μ) * pdf(dbn, μ), minimum(dbn), maximum(dbn))[1]
+# Each component uses the shortcut of the target, if it has one.
+expectation(h, dbn::MixtureModel) = sum(p * posterior_value(h, c) for (p, c) in zip(probs(dbn), components(dbn)))
 
 """
     by_quadrature(target, prior; kwargs...)
@@ -94,10 +70,8 @@ function by_quadrature(target::LinearEBayesTarget, prior::ContinuousUnivariateDi
     quadgk(μ -> target(μ) * pdf(prior, μ), leftendpoint(_interval), rightendpoint(_interval); kwargs...)[1]
 end
 
-by_quadrature(target::LinearEBayesTarget, prior::Dirac; kwargs...) = target(prior.value)
-
-by_quadrature(target::LinearEBayesTarget, prior::DiscreteNonParametric; kwargs...) =
-    sum(p * target(μ) for (μ, p) in zip(support(prior), probs(prior)))
+by_quadrature(target::LinearEBayesTarget, prior::Union{Dirac, DiscreteNonParametric}; kwargs...) =
+    expectation(target, prior)
 
 by_quadrature(target::LinearEBayesTarget, prior::MixtureModel; kwargs...) =
     sum(p * by_quadrature(target, c; kwargs...) for (p, c) in zip(probs(prior), components(prior)))
@@ -120,7 +94,8 @@ end
 
 Base.:*(t::LinearEBayesTarget, s::Number) = s*t
 
-(t::AffineTransformedLinearTarget)(prior::Union{<:Number, <:Distribution}) = t.b * t.target(prior) + t.a
+(t::AffineTransformedLinearTarget)(μ::Number) = t.b * t.target(μ) + t.a
+(t::AffineTransformedLinearTarget)(prior::Distribution) = t.b * t.target(prior) + t.a
 
 
 
@@ -241,13 +216,9 @@ end
 location(target::PosteriorTargetNumerator) = location(target.posterior_target)
 
 # The numerator is linear in the prior, which is what optimization over priors needs.
-function evaluate(post_numerator::PosteriorTargetNumerator, prior)
+function (post_numerator::PosteriorTargetNumerator)(prior::Distribution)
     target = post_numerator.posterior_target
-    if has_posterior(location(target), prior)
-        target(prior) * denominator(target)(prior)
-    else
-        by_quadrature(post_numerator, prior)
-    end
+    target(prior) * denominator(target)(prior)
 end
 
 function (post_numerator::PosteriorTargetNumerator)(μ::Number)
@@ -276,11 +247,10 @@ end
 
 location(target::PosteriorTargetNullHypothesis) = location(target.posterior_target)
 
-function (post_null::PosteriorTargetNullHypothesis)(prior::T) where {T<:Union{Distribution,Number}}
-    c = post_null.c
-    _post = post_null.posterior_target
-    numerator(_post)(prior) - c * denominator(_post)(prior)
-end
+(t::PosteriorTargetNullHypothesis)(μ::Number) =
+    numerator(t.posterior_target)(μ) - t.c * denominator(t.posterior_target)(μ)
+(t::PosteriorTargetNullHypothesis)(prior::Distribution) =
+    numerator(t.posterior_target)(prior) - t.c * denominator(t.posterior_target)(prior)
 
 
 
@@ -298,9 +268,11 @@ end
 
 Base.:*(t::BasicPosteriorTarget, s::Number) = s*t
 
-(t::AffineTransformedPosteriorTarget)(prior::Union{<:Number, <:Distribution}) = t.b * t.target(prior) + t.a
+(t::AffineTransformedPosteriorTarget)(μ::Number) = t.b * t.target(μ) + t.a
+(t::AffineTransformedPosteriorTarget)(prior::Distribution) = t.b * t.target(prior) + t.a
 
 location(target::AffineTransformedPosteriorTarget) = location(target.target)
+Base.denominator(target::AffineTransformedPosteriorTarget) = denominator(target.target)
 
 """
     PosteriorDensity(Z::EBayesSample, μ) <: AbstractPosteriorTarget
@@ -357,15 +329,6 @@ E_{\\text{Symm}[G]}[\\mu \\mid Z=z], \\text{where Symm}[G] := \\varepsilon \\cdo
 """
 struct SymmetrizedPosteriorMean{T} <: BasicPosteriorTarget
     Z::T
-end
-
-# Symmetrizes the prior, so knowing the posterior under `prior` is not enough.
-function evaluate(target::SymmetrizedPosteriorMean, prior)
-    symm_prior = MixtureModel([prior, -1*prior], [0.5, 0.5])
-    mean(posterior(location(target), symm_prior))
-end
-function (target::SymmetrizedPosteriorMean)(μ::Number)
-    μ 
 end
 
 function Base.show(io::IO, target::SymmetrizedPosteriorMean)
@@ -453,6 +416,14 @@ function _support(target::PosteriorTargetNumerator{<:PosteriorProbability})
 end
 
 """
+    SignedPosteriorTarget{T} <: BasicPosteriorTarget
+
+Posterior targets whose definition depends on the sign of `Z`, e.g., "μ has the same sign as Z".
+If only |Z| is observed, they are averaged over the two possible signs.
+"""
+abstract type SignedPosteriorTarget{T} <: BasicPosteriorTarget end
+
+"""
     SignAgreementProbability(Z) <: AbstractPosteriorTarget
 
 Type representing the probability that the observed z-score and the true stan-
@@ -472,7 +443,7 @@ for foldednormal sample we define by the continuous extension so that it takes t
 and for normal samples we define a right-continuous extension, setting it equal to
 ``P_{G}{\\mu > 0 \\mid Z=0}``.
 """
-struct SignAgreementProbability{T} <: BasicPosteriorTarget
+struct SignAgreementProbability{T} <: SignedPosteriorTarget{T}
     Z::T
 end
 
@@ -495,7 +466,7 @@ for foldednormal sample we define by the continuous extension so that it takes t
 and for normal samples we define a right-continuous extension, setting it equal to
 ``P_{G}{Z' > 1.96 \\mid Z=0}``.
 """
-struct ReplicationProbability{T} <: BasicPosteriorTarget
+struct ReplicationProbability{T} <: SignedPosteriorTarget{T}
     Z::T
     function ReplicationProbability(Z::T) where {T}
         _check_z_score(Z)
@@ -517,7 +488,7 @@ And for normal samples this is defined as
 P_{G}{Z \\in Z' \\pm 1.96 \\mid Z=z}
 ```
 """
-struct FutureCoverageProbability{T} <: BasicPosteriorTarget
+struct FutureCoverageProbability{T} <: SignedPosteriorTarget{T}
     Z::T
     function FutureCoverageProbability(Z::T) where {T}
         _check_z_score(Z)

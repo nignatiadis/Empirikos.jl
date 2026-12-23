@@ -138,7 +138,7 @@ function Base.numerator(target::UntiltedLinearTarget)
     UntiltLinearFunctionalNumerator(target.target)
 end
 
-function (target::UntiltedLinearTarget)(d)
+function (target::UntiltedLinearTarget)(d::Distribution)
     numerator(target)(d) / denominator(target)(d)
 end
 
@@ -153,7 +153,7 @@ end
 
 
 
-function (target::UntiltedPosteriorTarget)(d)
+function (target::UntiltedPosteriorTarget)(d::Distribution)
     numerator(target)(d) / denominator(target)(d)
 end
 
