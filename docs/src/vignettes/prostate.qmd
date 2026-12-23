@@ -116,9 +116,9 @@ The following function computes the intervals and plots them.
 ts = -3:0.25:3
 
 function plot_intervals(convexclass, targets; kwargs...)
-    kde_cis = confint.(kde_method(convexclass), targets, Zs)
-    dkw_cis = confint.(dkw_method(convexclass), targets, Zs)
-    amari_cis = confint.(amari_method(convexclass), targets, Zs)
+    kde_cis = confint(kde_method(convexclass), targets, Zs)
+    dkw_cis = confint(dkw_method(convexclass), targets, Zs)
+    amari_cis = confint(amari_method(convexclass), targets, Zs)
 
     plot(ts, kde_cis, label = "KDE-F-Loc",
         fillcolor = :darkorange, fillalpha = 0.5)

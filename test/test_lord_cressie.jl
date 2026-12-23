@@ -23,7 +23,7 @@ chisq_floc = Empirikos.ChiSquaredFLocalization(α=0.05)
 floc_method_chisq = FLocalizationInterval(flocalization = chisq_floc,
                                        convexclass = gcal, solver = Hypatia.Optimizer)
 
-chisq_cis = confint.(floc_method_chisq, postmean_targets, Zs)
+chisq_cis = confint(floc_method_chisq, postmean_targets, Zs)
 
 lower_chisq_ci = getproperty.(chisq_cis, :lower)
 upper_chisq_ci = getproperty.(chisq_cis, :upper)

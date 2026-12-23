@@ -49,8 +49,8 @@ method_amari = Empirikos.AMARI(
 zs_target  = Empirikos.TruncatedPoissonSample.(1:4)
 targets = Empirikos.PosteriorMean.(zs_target)
 level = 0.95
-cis_A = confint.(method_amari, targets, Zs; level=level)
-cis_B = confint.(method_floc, targets, Zs; level=level)
+cis_A = confint(method_amari, targets, Zs; level=level)
+cis_B = confint(method_floc, targets, Zs; level=level)
 
 
 # truncated_G 

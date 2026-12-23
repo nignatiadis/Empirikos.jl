@@ -196,22 +196,8 @@ Base.keys(Zs_summary::MultinomialSummary) = Base.keys(Zs_summary.store)
 Base.values(Zs_summary::MultinomialSummary) = Base.values(Zs_summary.store)
 Base.length(Zs_summary::MultinomialSummary) = Base.length(Zs_summary.store)
 
-# TODO: Move to Dictionaries.jl
-
-function Base.broadcasted(::typeof(response), Zs_summary::MultinomialSummary)
-    response.(keys(Zs_summary))
-end
-
-function Base.broadcasted(f, prior, Zs_summary::MultinomialSummary)
-    # Should this also return keys?
-    f.(prior, collect(keys(Zs_summary.store)))
-end
-
-function Base.broadcasted(f, Zs_summary::MultinomialSummary)
-    # Should this also return keys?
-    f.(keys(Zs_summary.store))
-end
-
+# Broadcasting over a summary goes through its distinct samples.
+Base.broadcastable(Zs_summary::MultinomialSummary) = collect(keys(Zs_summary))
 
 function StatsBase.weights(Zs_summary::MultinomialSummary)
     fweights(collect(values(Zs_summary.store)))
