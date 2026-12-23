@@ -29,7 +29,7 @@ book:
 
     twitter-card: true
     open-graph: true
-    repo-url: https://git@github.com:nignatiadis/Empirikos.jl
+    repo-url: https://github.com/nignatiadis/Empirikos.jl
     repo-actions: [issue]
 
 toc-title: "Table of Contents"
@@ -47,15 +47,17 @@ format:
     html:
         code-link: true
         number-sections: false
-        css: _static/style.css
+        code-overflow: wrap
+        fig-align: center
+        css: assets/style.css
         resources: 
-            - _static/style.css
-            - _static/theme.scss
+            - assets/style.css
+            - assets/theme.scss
         theme: 
             light: 
-                - _static/theme.scss
+                - assets/theme.scss
                 - default
             dark: 
-                - _static/theme.scss
+                - assets/theme.scss
                 - darkly
     

@@ -1,17 +1,11 @@
 ---
 title: "Empirikos.jl: Reproducing REBayes Examples"
-format: 
-  html:
-    fig-width: 8
-    fig-height: 4
+format: html
 ---
 
-# Reproducing the REBayes R vignette
-
-The goal of this notebook is to showcase the functionality of the `Empirikos.jl` package by (partially) reproducing results shown in the [REBayes vignette](https://cran.r-project.org/web/packages/REBayes/vignettes/rebayes.pdf).
+The goal of this notebook is to showcase the functionality of the `Empirikos.jl` package by (partially) reproducing results shown in the [vignette](https://cran.r-project.org/web/packages/REBayes/vignettes/rebayes.pdf) of the R package REBayes [@koenker2017rebayes].
 
 ```{julia}
-using DocumenterQuarto
 using Empirikos
 using Distributions
 using JuMP
@@ -23,7 +17,12 @@ using Random
 ```
 
 ```{julia}
-gr()
+#| output: false
+gr(fmt = :svg)
+theme(:default; grid = nothing, frame = :box, label = nothing)
+
+quiet_hypatia = optimizer_with_attributes(
+    Hypatia.Optimizer, "verbose" => false)
 ```
 
 ## Gaussian Mixture models
@@ -33,8 +32,8 @@ gr()
 Here we demonstrate the classic "needles in a haystack" scenario from the REBayes vignette. This example simulates data where most observations come from a standard normal distribution ($\mathrm{N}(0,1)$), while a small fraction (10%) come from a shifted normal ($\mathrm{N}(2,1)$).
 
 ```{julia}
-zs = rand(MersenneTwister(100), Normal(), 1000) .+ [fill(0,900); fill(2,100)]
-zs = sort(zs);
+μs = [fill(0, 900); fill(2, 100)]
+zs = sort(rand(MersenneTwister(100), Normal(), 1000) .+ μs);
 ```
 
 In Empirikos.jl, we represent each observation as a `StandardNormalSample` object. This differs from REBayes where you would directly use a vector of observations as input to the `GLmix` function.
@@ -53,7 +52,7 @@ first(normal_Zs, 3)
 We now fit the nonparametric maximum likelihood estimator (NPMLE) using the Hypatia optimizer. In REBayes, this would be done with a single call to `GLmix(y)`, while in Empirikos we use the more general `fit` function with NPMLE specification:
 
 ```{julia}
-normal_npmle = fit(NPMLE(DiscretePriorClass(), Hypatia.Optimizer), normal_Zs)
+normal_npmle = fit(NPMLE(DiscretePriorClass(), quiet_hypatia), normal_Zs);
 ```
 
 The NPMLE estimates the mixing distribution nonparametrically, which in this case should identify two mass points - one near 0 and another near 2.
@@ -62,37 +61,37 @@ Next, we define our posterior targets - in this case, the posterior means:
 
 ```{julia}
 normal_postmean_targets = PosteriorMean.(normal_Zs)
+first(normal_postmean_targets, 3)
 ```
 
 The following code creates a three-panel plot showing:
+
 1. The true mixture density
 2. The estimated prior distribution (mixing distribution)
 3. The posterior mean function (the shrinkage estimator)
 
 ```{julia}
-#| fig-width: 10
-#| fig-height: 3.5
 #| label: fig-normal-mixture
 #| fig-cap: "Gaussian mixture model analysis. Left: True mixture density. Middle: NPMLE estimated prior. Right: Posterior mean function showing shrinkage effect."
 
-normal_pl_marginal = plot(marginalize(NormalSample(1.0),  		                  
-                 DiscreteNonParametric([0.0;2.0], [0.9;0.1])), 									  
-                 components=false, label=nothing, xguide="z",
-                 yguide = "f(z)",  						  
-                 title = "True mixture")
+true_prior = DiscreteNonParametric([0.0; 2.0], [0.9; 0.1])
 
-normal_pl_npmle_prior = plot(support(normal_npmle.prior), 	 	  					 
-                 probs(normal_npmle.prior), seriestype=:sticks, 	                         
-                 xguide = L"\mu", yguide=L"g(\mu)", 		                     
-                 title = "NPMLE prior estimate", label=nothing)
+marginal_plot = plot(marginalize(NormalSample(1.0), true_prior),
+    components = false, title = "True mixture",
+    xguide = L"z", yguide = L"f(z)")
 
-normal_pl_posterior_mean = plot(response.(location.(normal_postmean_targets)), 		                         
-                 normal_postmean_targets.(normal_npmle.prior), 	                             
-                 label=nothing, title="NPMLE posterior mean", 	                             
-                 xguide="z", yguide=L"E[\mu \mid Z=z]")
+prior_plot = plot(support(normal_npmle.prior), probs(normal_npmle.prior),
+    seriestype = :sticks, linewidth = 2, title = "NPMLE prior",
+    xguide = L"\mu", yguide = L"g(\mu)")
 
-plot(normal_pl_marginal, normal_pl_npmle_prior, normal_pl_posterior_mean, 	 
-                 size=(1000,350), layout=(1,3))
+posterior_mean_plot = plot(zs,
+    normal_postmean_targets.(normal_npmle.prior),
+    title = "Posterior mean",
+    xguide = L"z", yguide = L"E[\mu \mid Z=z]")
+
+plot(marginal_plot, prior_plot, posterior_mean_plot,
+    layout = (1, 3), size = (690, 240), titlefontsize = 11,
+    left_margin = 3Plots.mm, bottom_margin = 4Plots.mm)
 ```
 
 This plot is similar to what you would see in REBayes but is generated using Empirikos.jl's object-oriented approach. The posterior mean function (right panel) shows the shrinkage effect: observations are pulled toward the mass points of the estimated prior distribution. The shrinkage is stronger for values close to the mass points and weaker in regions between them.
@@ -103,36 +102,31 @@ Now we'll analyze the Tacks dataset using a binomial mixture model. This classic
 
 ```{julia}
 tacks_tbl = Empirikos.Tacks.load_table()
+first(tacks_tbl, 3)
 ```
 
 We convert the table to a vector of `BinomialSample` objects, where each sample represents the number of successes out of a known number of trials:
 
 ```{julia}
 tack_Zs = BinomialSample.(tacks_tbl.x, Int64.(tacks_tbl.k))
+first(tack_Zs, 3)
 ```
 
 In REBayes, a similar analysis would use the `Bmix` function, but here we use our common `fit` interface with NPMLE. The information about the binomial likelihood is provided by the `BinomialSample` type instead, which makes the code more extensible and consistent across different likelihood models.
 
 ```{julia}
-tacks_npmle = fit(NPMLE(DiscretePriorClass(), Hypatia.Optimizer), tack_Zs);
+tacks_npmle = fit(NPMLE(DiscretePriorClass(), quiet_hypatia), tack_Zs);
 ```
 
 Let's visualize the estimated prior distribution of success probabilities:
 
 ```{julia}
-#| fig-width: 6
-#| fig-height: 4
 #| label: fig-binomial
 #| fig-cap: "Estimated prior distribution for the Tacks dataset showing the probability of a tack landing point-up."
 
-plot(support(tacks_npmle.prior), 	 
-     probs(tacks_npmle.prior), 	 
-     seriestype=:sticks, 	 
-     xguide = "p",  	 
-     yguide = "g(p)",  	 
-     size=(500,400), 	 
-     label=nothing,
-     title="NPMLE prior for Tacks data")
+plot(support(tacks_npmle.prior), probs(tacks_npmle.prior),
+    seriestype = :sticks, linewidth = 2,
+    xguide = L"p", yguide = L"g(p)", size = (450, 300))
 ```
 
 The plot shows the estimated distribution of success probabilities for the tacks. The NPMLE identifies several mass points, indicating groups of tacks with different tendencies to land point-up.
@@ -143,12 +137,14 @@ Finally, we'll analyze the Norberg insurance claims dataset, which consists of c
 
 ```{julia}
 norberg_tbl = Empirikos.Norberg.load_table()
+first(norberg_tbl, 3)
 ```
 
 We convert the data to `PoissonSample` objects. Each sample captures both the count (death) and the exposure time:
 
 ```{julia}
-norberg_Zs = Empirikos.PoissonSample.(norberg_tbl.Death, norberg_tbl.Exposure ./ 344);
+norberg_Zs = Empirikos.PoissonSample.(
+    norberg_tbl.Death, norberg_tbl.Exposure ./ 344);
 ```
 
 Let's examine the range of claim rates:
@@ -164,12 +160,11 @@ sum(response.(norberg_Zs) .== 0) # how many zeros in the samples?
 ```
 
 
-
 Now we fit the NPMLE with a finer grid of 1000 points:
 
 ```{julia}
-norberg_npmle = fit(NPMLE(DiscretePriorClass(), Hypatia.Optimizer), norberg_Zs;
-                    prior_grid_size=1000);
+norberg_npmle = fit(NPMLE(DiscretePriorClass(), quiet_hypatia),
+    norberg_Zs; prior_grid_size = 1000);
 ```
 
 In REBayes, this would be accomplished with the `Pmix` function with exposure arguments, but our approach provides a unified interface with the type system handling the exposure information.
@@ -177,31 +172,19 @@ In REBayes, this would be accomplished with the `Pmix` function with exposure ar
 Let's visualize the results:
 
 ```{julia}
-#| fig-width: 8
-#| fig-height: 3
 #| label: fig-poisson
 #| fig-cap: "Estimated risk distribution for insurance claims data. Left: Original scale. Right: Cube-root transformed to better visualize smaller masses."
 
+θs = support(norberg_npmle.prior)
+gs = probs(norberg_npmle.prior)
 
-pl = plot(
-        plot(support(norberg_npmle.prior), 	 	  
-            probs(norberg_npmle.prior)./sum(probs(norberg_npmle.prior)), 	      
-            seriestype=:sticks, 	      
-            xguide = L"\theta",  	      
-            yguide = L"g(\theta)",  		  
-            legend=:topright,  		  
-            label="NPMLE",
-            title="Risk distribution"), 
-        plot(support(norberg_npmle.prior), 	 	  
-            (probs(norberg_npmle.prior) ./ sum(probs(norberg_npmle.prior))).^(1/3), 	      
-            seriestype=:sticks, 	      
-            xguide = L"\theta",  	      
-            yguide = L"g(\theta)^{1/3}", 		  
-            legend=:topright, 		  
-            label="NPMLE",
-            title="Cube-root transformed"), 	
-            size=(800,400)
-        )
+left = plot(θs, gs, yguide = L"g(\theta)",
+    seriestype = :sticks, linewidth = 2)
+right = plot(θs, gs .^ (1/3), yguide = L"g(\theta)^{1/3}",
+    seriestype = :sticks, linewidth = 2)
+
+plot(left, right, xguide = L"\theta", size = (690, 270),
+    left_margin = 3Plots.mm, bottom_margin = 4Plots.mm)
 ```
 
 The left panel shows the estimated risk distribution, while the right panel shows the cube-root transformation to better visualize smaller masses. Similar to the REBayes analysis, we can see evidence of groups with particularly high risk (around θ=8), which would be difficult to capture with a parametric approach.
@@ -209,14 +192,15 @@ The left panel shows the estimated risk distribution, while the right panel show
 Finally, we compute the posterior means for each group:
 
 ```{julia}
-norgberg_postmean_npmle = (PosteriorMean.(norberg_Zs)).(norberg_npmle.prior)
+norberg_postmean_npmle = PosteriorMean.(norberg_Zs).(norberg_npmle.prior)
+first(norberg_postmean_npmle, 5)
 ```
 
 These values represent the empirical Bayes credibility estimates for each occupation group's risk factor. In insurance terminology, these would be used to set premiums that reflect both the overall portfolio patterns and each group's specific experience.
 
 ```{julia}
 # Display the mean posterior estimate 
-mean(norgberg_postmean_npmle)
+mean(norberg_postmean_npmle)
 ```
 
 This mean value represents the overall risk level across all occupational groups after empirical Bayes adjustment.

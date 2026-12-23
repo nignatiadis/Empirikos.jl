@@ -1,135 +1,178 @@
 ---
 title: "Identifying genes associated with prostate cancer"
-subtitle: "F-localization interval analysis"
+subtitle: "Confidence intervals for empirical Bayes estimands"
 format: html
 ---
 
-## Setup and data loading
+The prostate dataset of @singh2002gene consists of gene expression measurements for 6033 genes in 50
+men with prostate cancer and 52 healthy men. It was analyzed by @efron2012large and is by now a
+classic dataset for illustrating empirical Bayes methods. For each gene, a two-sample t-statistic is
+transformed to a z-score $Z_i$, and we assume that $Z_i \sim \mathrm{N}(\mu_i, 1)$, where $\mu_i$ is
+the standardized effect size.
+
+This vignette follows the analysis in @ignatiadis2022confidence. We form confidence intervals for the posterior mean $E[\mu \mid Z=z]$ and for the
+probability of a nonnegative effect, $P[\mu \geq 0 \mid Z=z]$.
+
+## Setup and data
 
 ```{julia}
-using DataFrames
+#| output: false
 using Distributions
 using Empirikos
 using Hypatia
-using Plots
-using LaTeXStrings
 using IntervalSets
 using JuMP
-using Random
+using LaTeXStrings
+using Plots
 
-# Set up pgfplotsx and custom preamble
-gr()
-
-# Set plot theme
+gr(fmt = :svg)
 theme(:default;
       background_color_legend = :transparent,
       foreground_color_legend = :transparent,
-      grid=nothing,
-      frame=:box,
-      legendfonthalign = :left,
-      thickness_scaling=1.3)
+      grid = nothing,
+      frame = :box,
+      size = (480, 330))
+
+quiet_hypatia = optimizer_with_attributes(
+    Hypatia.Optimizer, "verbose" => false)
 ```
 
 ```{julia}
-# Load the prostate data
 Zs = Prostate.ebayes_samples()
+first(Zs, 3)
 ```
 
-## Marginal distribution of z-scores
+## Marginal distribution of the z-scores
+
+The confidence intervals below start from an F-localization, that is, a set of distributions that
+contains the marginal distribution of the z-scores with high probability. We use two of them.
 
 ### DKW-F-Localization
 
+The first is a band around the empirical distribution function.
+
 ```{julia}
-# Create and fit the DKW F-Localization
+#| label: fig-dkw
+#| fig-cap: "DKW band for the distribution function of the z-scores."
 dkw_floc = DvoretzkyKieferWolfowitz(0.05)
 fitted_dkw = fit(dkw_floc, Zs)
 
-# Plot the DKW band
-dkw_plot = plot(fitted_dkw, label="DKW band",
-     xlab=L"z", ylab=L"\widehat{F}_n(z)",  size=(380,280))
+plot(fitted_dkw, label = "DKW band",
+    xguide = L"z", yguide = L"\widehat{F}_n(z)")
 ```
 
 ### KDE-F-Localization
 
+The second is a band around a kernel density estimate, between the two dotted lines.
+
 ```{julia}
-# Create and fit the KDE-based F-Localization
-infty_floc = Empirikos.InfinityNormDensityBand(α=0.05)
-fitted_infty_floc = fit(infty_floc, Zs)
+#| label: fig-kde
+#| fig-cap: "Band for the density of the z-scores."
+kde_floc = Empirikos.InfinityNormDensityBand(α = 0.05)
+fitted_kde = fit(kde_floc, Zs)
 
-# Plot the KDE band with histogram
-prostate_marginal_plot = histogram([response(Z) for Z in Zs],
-    bins=50, normalize=true,
-    label="Histogram", fillalpha=0.4, linealpha=0.4, fillcolor=:lightgray,
-    size=(380,280), xlims=(-4.5,4.5))
-
-plot!(prostate_marginal_plot, fitted_infty_floc,
-      label="KDE band", xlims=(-4.5,4.5),
-      yguide=L"\widehat{f}_n(z)", xguide=L"z")
-
-plot!(prostate_marginal_plot, [fitted_infty_floc.a_min; fitted_infty_floc.a_max], seriestype=:vline,
-      linestyle=:dot, label=nothing, color=:lightgrey)
+histogram(response.(Zs), bins = 50, normalize = true,
+    label = "Histogram", fillcolor = :lightgray, linecolor = :white)
+plot!(fitted_kde, label = "KDE band", xlims = (-4.5, 4.5),
+    xguide = L"z", yguide = L"\widehat{f}_n(z)")
+vline!([fitted_kde.a_min, fitted_kde.a_max],
+    linestyle = :dot, label = nothing, color = :gray)
 ```
 
 ## Confidence intervals
 
+We consider two classes of priors: mixtures of normal distributions with standard deviation 0.25 and
+different locations, and mixtures of normal distributions centered at 0 with different scales.
+
 ```{julia}
-# Define prior classes
-gcal_scalemix = Empirikos.autoconvexclass(GaussianScaleMixtureClass(), Zs; :grid_scaling => 1.1)
+#| output: false
+location_mixtures = MixturePriorClass(Normal.(-3:0.05:3, 0.25))
+scale_mixtures = Empirikos.autoconvexclass(
+    GaussianScaleMixtureClass(), Zs; :grid_scaling => 1.1)
 ```
 
-### F-Localization methods setup
+For each class we compute three types of 95% confidence intervals. F-localization intervals, based on
+either of the two bands, hold simultaneously over all estimands. [`AMARI`](../manual/intervals.qmd)
+intervals hold for one estimand at a time and are often shorter.
 
 ```{julia}
-floc_method_dkw_scalemix = FLocalizationInterval(
-    flocalization = dkw_floc,
-    convexclass = gcal_scalemix, 
-    solver = Hypatia.Optimizer
-)
+#| output: false
+dkw_method(convexclass) = FLocalizationInterval(;
+    flocalization = dkw_floc, convexclass, solver = quiet_hypatia)
 
-floc_method_kde_scalemix = FLocalizationInterval(
-    flocalization = infty_floc,
-    convexclass = gcal_scalemix, 
-    solver = Hypatia.Optimizer
-)
+kde_method(convexclass) = FLocalizationInterval(;
+    flocalization = kde_floc, convexclass, solver = quiet_hypatia)
+
+amari_method(convexclass) = AMARI(;
+    flocalization = Empirikos.InfinityNormDensityBand(α = 0.01),
+    discretizer = Empirikos.RealLineDiscretizer{:open,:closed}(-3:0.01:3),
+    convexclass, solver = quiet_hypatia)
 ```
 
-### Compute confidence intervals
+The following function computes the intervals and plots them.
 
 ```{julia}
-# Define values for which to compute confidence intervals
+#| output: false
 ts = -3:0.25:3
 
-# Define posterior targets
-postmean_targets = Empirikos.PosteriorMean.(StandardNormalSample.(ts))
+function plot_intervals(convexclass, targets; kwargs...)
+    kde_cis = confint.(kde_method(convexclass), targets, Zs)
+    dkw_cis = confint.(dkw_method(convexclass), targets, Zs)
+    amari_cis = confint.(amari_method(convexclass), targets, Zs)
+
+    plot(ts, kde_cis, label = "KDE-F-Loc",
+        fillcolor = :darkorange, fillalpha = 0.5)
+    plot!(ts, dkw_cis, label = "DKW-F-Loc",
+        show_ribbon = false, color = :black)
+    plot!(ts, amari_cis, label = "AMARI",
+        show_ribbon = true, fillcolor = :blue, fillalpha = 0.4)
+    plot!(; xguide = L"z", kwargs...)
+end
 ```
 
-
-
-Compute confidence intervals for scale mixture priors
+### Posterior mean
 
 ```{julia}
 #| output: false
-postmean_ci_dkw_scalemix = confint.(floc_method_dkw_scalemix, postmean_targets, Zs)
+posterior_means = PosteriorMean.(StandardNormalSample.(ts))
 ```
+
+```{julia}
+#| label: fig-postmean-location
+#| fig-cap: "Posterior mean, location mixtures. The dotted line is the identity."
+plot_intervals(location_mixtures, posterior_means;
+    ylims = (-2.55, 2.55), yguide = L"E[\mu \mid Z=z]")
+plot!(ts, ts, linestyle = :dot, label = nothing, color = :gray)
+```
+
+```{julia}
+#| label: fig-postmean-scale
+#| fig-cap: "Posterior mean, scale mixtures. The dotted line is the identity."
+plot_intervals(scale_mixtures, posterior_means;
+    ylims = (-2.55, 2.55), yguide = L"E[\mu \mid Z=z]")
+plot!(ts, ts, linestyle = :dot, label = nothing, color = :gray)
+```
+
+### Probability of a nonnegative effect
 
 ```{julia}
 #| output: false
-postmean_ci_kde_scalemix = confint.(floc_method_kde_scalemix, postmean_targets, Zs)
+nonnegative_probabilities = Empirikos.PosteriorProbability.(
+    StandardNormalSample.(ts), Ref(Interval(0, Inf)))
 ```
 
-
-
-### Visualize confidence intervals for scale mixture priors
+```{julia}
+#| label: fig-nonnegative-location
+#| fig-cap: "Probability of a nonnegative effect, location mixtures."
+plot_intervals(location_mixtures, nonnegative_probabilities;
+    ylims = (0, 1), yguide = L"P[\mu \geq 0 \mid Z=z]")
+hline!([0.5], linestyle = :dot, label = nothing, color = :gray)
+```
 
 ```{julia}
-postmean_scalemix_plot = plot(ts, postmean_ci_kde_scalemix,
-    label="Gauss-F-Loc", fillcolor=:darkorange, fillalpha=0.5, ylim=(-2.55,2.55),
-    xguide = L"z", yguide=L"E[\mu \mid Z=z]",
-    size=(380,280))
-
-plot!(postmean_scalemix_plot, ts, postmean_ci_dkw_scalemix,
-    label="DKW-F-Loc", show_ribbon=false, alpha=0.9, color=:black)
-
-plot!(postmean_scalemix_plot, [-3.0;3.0], [-3.0; 3.0], seriestype=:line,
-    linestyle=:dot, label=nothing, color=:lightgrey)
+#| label: fig-nonnegative-scale
+#| fig-cap: "Probability of a nonnegative effect, scale mixtures."
+plot_intervals(scale_mixtures, nonnegative_probabilities;
+    ylims = (0, 1), yguide = L"P[\mu \geq 0 \mid Z=z]")
+hline!([0.5], linestyle = :dot, label = nothing, color = :gray)
 ```

@@ -85,6 +85,10 @@ end
     include("test_hypatia_npmle.jl")
 end
 
+@testset "Hypatia AMARI" begin
+    include("test_hypatia_amari.jl")
+end
+
 @testset "Kernel density tests" begin
     include("test_kernel_density.jl")
 end
