@@ -104,9 +104,9 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-c831af24d9bef9b3610a77537f5f0d04.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-9916a91f4626fe82f73da8b54b5a5ed3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-c831af24d9bef9b3610a77537f5f0d04.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-08c9531438b75884763f9c1c47fdcd4d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-e4bd244ac08276c90516b2360ee8e312.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-08c9531438b75884763f9c1c47fdcd4d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -164,7 +164,7 @@ window.Quarto = {
 };
 </script>
 
-<link rel="stylesheet" href="../_static/style.css">
+<link rel="stylesheet" href="../assets/style.css">
 <meta property="og:title" content="Confidence intervals – Empirikos">
 <meta property="og:description" content="">
 <meta property="og:site_name" content="Empirikos">
@@ -355,7 +355,7 @@ window.Quarto = {
     </a>
   </div>
         <div class="quarto-navbar-tools tools-end">
-    <a href="https://git@github.com:nignatiadis/Empirikos.jl" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+    <a href="https://github.com/nignatiadis/Empirikos.jl" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
   <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
 </div>
       </div> <!-- /container-fluid -->
@@ -463,7 +463,7 @@ window.Quarto = {
   <li><a href="#interface" id="toc-interface" class="nav-link" data-scroll-target="#interface">Interface</a></li>
   <li><a href="#confint" id="toc-confint" class="nav-link" data-scroll-target="#confint"><code>confint</code></a></li>
   </ul>
-<div class="toc-actions"><ul><li><a href="https://git@github.com:nignatiadis/Empirikos.jl/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></nav>
+<div class="toc-actions"><ul><li><a href="https://github.com/nignatiadis/Empirikos.jl/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -532,6 +532,7 @@ window.Quarto = {
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>      solver,</span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>      plugin_G <span class="op">=</span> <span class="fu">KolmogorovSmirnovMinimumDistance</span>(convexclass, solver))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Affine Minimax Anderson-Rubin intervals for empirical Bayes estimands. Here <code>flocalization</code> is a pilot <a href="#Empirikos.FLocalization"><code>Empirikos.FLocalization</code></a>, <code>convexclass</code> is a <a href="#Empirikos.ConvexPriorClass"><code>Empirikos.ConvexPriorClass</code></a>, <code>solver</code> is a JuMP.jl compatible solver. <code>plugin_G</code> is a <a href="#Empirikos.EBayesMethod"><code>Empirikos.EBayesMethod</code></a> used as an initial estimate of the marginal distribution of the i.i.d. samples <span class="math inline">\(Z\)</span>.</p>
+<p>With <code>solver = Hypatia.Optimizer</code>, a faster formulation of the same optimization problems is used when the F-localization consists of linear constraints. To use the general formulation instead, pass <code>solver = () -&gt; Hypatia.Optimizer()</code>.</p>
 <section id="references-1" class="level4 unnumbered">
 <h4 class="unnumbered anchored" data-anchor-id="references-1">References</h4>
 <p><span class="citation" data-cites="ignatiadis2022confidence">Ignatiadis and Wager (<a href="#ref-ignatiadis2022confidence" role="doc-biblioref">2022</a>)</span></p>
@@ -1110,4 +1111,4 @@ Ignatiadis, Nikolaos, and Stefan Wager. 2022. <span>“Confidence Intervals for 
 
 
 
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://git@github.com:nignatiadis/Empirikos.jl/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/nignatiadis/Empirikos.jl/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
