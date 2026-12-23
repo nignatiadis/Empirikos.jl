@@ -69,7 +69,7 @@ end
 
 function _fit(npmle::NPMLE, Zs)
     (; convexclass, solver) = npmle
-    model = Model(solver)
+    model = Model(with_defaults(solver))
 
     π = Empirikos.prior_variable!(model, convexclass)
     # the output is equal to the marginal density (for each Z_i) up to a multiplicative constant
@@ -122,7 +122,7 @@ end
 
 function _fit(method::KolmogorovSmirnovMinimumDistance, Zs)
     (; convexclass, solver) = method
-    model = Model(solver)
+    model = Model(with_defaults(solver))
 
     π = Empirikos.prior_variable!(model, convexclass)
 

@@ -11,7 +11,8 @@ import Distributions:
 import JuMP
 import JuMP: @constraint, @variable, set_lower_bound, @expression,
     Model, @objective, optimize!, objective_value, set_objective,
-    set_normalized_rhs, RotatedSecondOrderCone, SecondOrderCone, set_value
+    set_normalized_rhs, RotatedSecondOrderCone, SecondOrderCone, set_value,
+    optimizer_with_attributes
 
 using KernelDensity
 using LinearAlgebra
