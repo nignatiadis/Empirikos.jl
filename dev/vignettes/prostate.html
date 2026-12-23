@@ -607,9 +607,9 @@ Figure&nbsp;9.2: Band for the density of the z-scores.
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>ts <span class="op">=</span> <span class="op">-</span><span class="fl">3</span><span class="op">:</span><span class="fl">0.25</span><span class="op">:</span><span class="fl">3</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">plot_intervals</span>(convexclass, targets; kwargs<span class="op">...</span>)</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    kde_cis <span class="op">=</span> <span class="fu">confint</span>.(<span class="fu">kde_method</span>(convexclass), targets, Zs)</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    dkw_cis <span class="op">=</span> <span class="fu">confint</span>.(<span class="fu">dkw_method</span>(convexclass), targets, Zs)</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    amari_cis <span class="op">=</span> <span class="fu">confint</span>.(<span class="fu">amari_method</span>(convexclass), targets, Zs)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    kde_cis <span class="op">=</span> <span class="fu">confint</span>(<span class="fu">kde_method</span>(convexclass), targets, Zs)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    dkw_cis <span class="op">=</span> <span class="fu">confint</span>(<span class="fu">dkw_method</span>(convexclass), targets, Zs)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    amari_cis <span class="op">=</span> <span class="fu">confint</span>(<span class="fu">amari_method</span>(convexclass), targets, Zs)</span>
 <span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">plot</span>(ts, kde_cis, label <span class="op">=</span> <span class="st">"KDE-F-Loc"</span>,</span>
 <span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>        fillcolor <span class="op">=</span> <span class="op">:</span>darkorange, fillalpha <span class="op">=</span> <span class="fl">0.5</span>)</span>
