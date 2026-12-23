@@ -10,6 +10,9 @@ in the `convexclass` ``\\mathcal{G}``, estimate ``G`` by Nonparametric Maximum L
 ```
 where ``f_{i,G}(z) = \\int p_i(z \\mid \\mu) dG(\\mu)`` is the marginal density of the ``i``-th sample.
 The optimization is conducted by a JuMP compatible `solver`.
+
+With `solver = Hypatia.Optimizer`, a faster formulation specific to Hypatia is used. To solve the
+same problem with the formulation used for all other solvers, pass `() -> Hypatia.Optimizer()`.
 """
 struct NPMLE{C, S} <: ConvexMinimumDistanceMethod
     convexclass::C
@@ -67,7 +70,10 @@ function StatsBase.fit(method::ConvexMinimumDistanceMethod, Zs; kwargs...)
     _fit(method, Zs)
 end
 
-function _fit(npmle::NPMLE, Zs)
+# Package extensions add faster methods of `_fit(npmle, Zs, optimizer)` for specific solvers.
+_fit(npmle::NPMLE, Zs) = _fit(npmle, Zs, with_defaults(npmle.solver).optimizer_constructor)
+
+function _fit(npmle::NPMLE, Zs, optimizer)
     (; convexclass, solver) = npmle
     model = Model(with_defaults(solver))
 

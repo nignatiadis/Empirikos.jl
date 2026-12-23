@@ -49,9 +49,12 @@ end
 
 function rescaled_pdf(prior::PriorVariable{<:AbstractMixturePriorClass}, Z::EBayesSample)
     (; convexclass, finite_param, model) = prior
+    @expression(model, dot(finite_param, rescaled_component_pdfs(convexclass, Z)))
+end
+
+function rescaled_component_pdfs(convexclass::AbstractMixturePriorClass, Z::EBayesSample)
     logpdf_combination = logpdf.(components(convexclass), Z)
-    pdf_combination = exp.(logpdf_combination .- maximum(logpdf_combination))
-    @expression(model, dot(finite_param, pdf_combination))
+    exp.(logpdf_combination .- maximum(logpdf_combination))
 end
 
 function cdf(prior::PriorVariable{<:AbstractMixturePriorClass}, Z::EBayesSample)
