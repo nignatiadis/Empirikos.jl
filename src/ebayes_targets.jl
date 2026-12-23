@@ -414,6 +414,11 @@ end
 
 posterior_value(target::PosteriorProbability, post) = StatsDiscretizations.pdf(post, target.s)
 
+# A normal posterior with σ = 0 is a point mass. Mixtures may have such components, so average over them.
+posterior_value(target::PosteriorProbability, post::Normal) =
+    iszero(std(post)) ? target(mean(post)) : StatsDiscretizations.pdf(post, target.s)
+posterior_value(target::PosteriorProbability, post::MixtureModel) = expectation(target, post)
+
 function (postprob::PosteriorProbability{T, <:Interval})(μ::Number) where {T}
     _interval = postprob.s
     eltype(_interval)(μ in postprob.s)

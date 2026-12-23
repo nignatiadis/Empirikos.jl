@@ -174,8 +174,9 @@ _replication_distribution(post::Normal) = Normal(mean(post), sqrt(1 + var(post))
 (target::ReplicationProbability{<:AbstractNormalSample})(μ::Number) = _replicates(target.Z, Normal(μ, 1))
 (target::FutureCoverageProbability{<:AbstractNormalSample})(μ::Number) = _covers(target.Z, Normal(μ, 1))
 
+# P(μ < 0) or P(μ > 0). With `prevfloat`, a point mass at 0 does not count as negative.
 posterior_value(target::SignAgreementProbability{<:AbstractNormalSample}, post::ContinuousUnivariateDistribution) =
-    _isnegative(target.Z) ? cdf(post, 0.0) : ccdf(post, 0.0)
+    _isnegative(target.Z) ? cdf(post, prevfloat(0.0)) : ccdf(post, 0.0)
 posterior_value(target::ReplicationProbability{<:AbstractNormalSample}, post::Normal) =
     _replicates(target.Z, _replication_distribution(post))
 posterior_value(target::FutureCoverageProbability{<:AbstractNormalSample}, post::Normal) =

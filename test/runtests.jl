@@ -65,6 +65,10 @@ end
     include("test_target_crosscheck.jl")
 end
 
+@testset "Point mass at zero" begin
+    include("test_point_mass.jl")
+end
+
 @testset "Targets for pairs" begin
     include("test_bivariate_targets.jl")
 end
