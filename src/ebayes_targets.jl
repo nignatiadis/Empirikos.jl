@@ -27,15 +27,19 @@ location(::LinearEBayesTarget) = nothing
 #---------------------------------------------------------------------------------------
 # How targets are evaluated
 #
-# Posterior targets: get the posterior, then summarize it.
+# Basic posterior targets: get the posterior, then summarize it.
+# Other posterior targets: define `numerator` and `denominator`; the value is their ratio.
 # Linear targets: integrate target(μ) against the prior.
 #
 # A new target only needs target(μ::Number). A method of `posterior_value` provides a shortcut.
 # `posterior(Z, prior)` always works: it is numerical if there is no closed form.
 #---------------------------------------------------------------------------------------
 
-(target::AbstractPosteriorTarget)(prior::Distribution) =
+(target::BasicPosteriorTarget)(prior::Distribution) =
     posterior_value(target, posterior(location(target), prior))
+
+(target::AbstractPosteriorTarget)(prior::Distribution) =
+    numerator(target)(prior) / denominator(target)(prior)
 
 (target::LinearEBayesTarget)(prior::Distribution) = by_quadrature(target, prior)
 
@@ -70,8 +74,7 @@ function by_quadrature(target::LinearEBayesTarget, prior::ContinuousUnivariateDi
     quadgk(μ -> target(μ) * pdf(prior, μ), leftendpoint(_interval), rightendpoint(_interval); kwargs...)[1]
 end
 
-by_quadrature(target::LinearEBayesTarget, prior::Union{Dirac, DiscreteNonParametric}; kwargs...) =
-    expectation(target, prior)
+by_quadrature(target::LinearEBayesTarget, prior; kwargs...) = expectation(target, prior)
 
 by_quadrature(target::LinearEBayesTarget, prior::MixtureModel; kwargs...) =
     sum(p * by_quadrature(target, c; kwargs...) for (p, c) in zip(probs(prior), components(prior)))
@@ -196,7 +199,7 @@ location(target::AbstractPosteriorTarget) = target.Z
 
 
 """
-    Base.denominator(target::AbstractPosteriorTarget)
+    Base.denominator(target::BasicPosteriorTarget)
 
 Suppose a posterior target ``\\theta_G(z)``, such as the posterior mean can be written as:
 ```math
@@ -205,9 +208,9 @@ Suppose a posterior target ``\\theta_G(z)``, such as the posterior mean can be w
 
 For example, for the posterior mean ``h(\\mu) =  \\mu \\cdot p(z \\mid \\mu)``. Then `Base.denominator`
 returns the linear functional representing ``G \\mapsto f_G(z)`` (i.e., typically the marginal density).
-Also see [`Base.numerator(::AbstractPosteriorTarget)`](@ref).
+Also see [`Base.numerator(::BasicPosteriorTarget)`](@ref).
 """
-Base.denominator(target::AbstractPosteriorTarget) = MarginalDensity(location(target))
+Base.denominator(target::BasicPosteriorTarget) = MarginalDensity(location(target))
 
 struct PosteriorTargetNumerator{T} <: LinearEBayesTarget
     posterior_target::T
@@ -227,7 +230,7 @@ function (post_numerator::PosteriorTargetNumerator)(μ::Number)
 end
 
 """
-    Base.numerator(target::AbstractPosteriorTarget)
+    Base.numerator(target::BasicPosteriorTarget)
 
 Suppose a posterior target ``\\theta_G(z)``, such as the posterior mean can be written as:
 ```math
@@ -237,7 +240,21 @@ Suppose a posterior target ``\\theta_G(z)``, such as the posterior mean can be w
 For example, for the posterior mean ``h(\\mu) =  \\mu \\cdot p(z \\mid \\mu)``. Then `Base.numerator`
 returns the linear functional representing ``G \\mapsto a_G(z)``.
 """
-Base.numerator(target::AbstractPosteriorTarget) = PosteriorTargetNumerator(target)
+Base.numerator(target::BasicPosteriorTarget) = PosteriorTargetNumerator(target)
+
+"""
+    NonlinearPosteriorTarget <: BasicPosteriorTarget
+
+Posterior targets that are not an average of some h(μ) over the posterior, e.g., the posterior variance.
+They are not a ratio of linear functionals of the prior, so they have no numerator or denominator.
+Confidence intervals need their own method, as `FLocalizationInterval` has for `PosteriorVariance`.
+"""
+abstract type NonlinearPosteriorTarget <: BasicPosteriorTarget end
+
+Base.numerator(target::NonlinearPosteriorTarget) = _throw_nonlinear(target)
+Base.denominator(target::NonlinearPosteriorTarget) = _throw_nonlinear(target)
+_throw_nonlinear(target) =
+    throw(ArgumentError("$(nameof(typeof(target))) is not a ratio of linear functionals of the prior."))
 
 
 struct PosteriorTargetNullHypothesis{T,S} <: LinearEBayesTarget
@@ -371,15 +388,12 @@ V_G[\\mu_i \\mid Z_i = z]
 ```
 
 """
-struct PosteriorVariance{T} <: BasicPosteriorTarget
+struct PosteriorVariance{T} <: NonlinearPosteriorTarget
     Z::T
 end
 PosteriorVariance() = PosteriorVariance(missing)
 
 posterior_value(::PosteriorVariance, post) = var(post)
-
-Base.numerator(::PosteriorVariance) = throw("Posterior Variance is not fractional.")
-Base.denominator(::PosteriorVariance) = throw("Posterior Variance is not fractional.")
 
 
 """

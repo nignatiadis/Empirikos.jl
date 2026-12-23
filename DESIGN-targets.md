@@ -75,14 +75,22 @@ against the prior, unless they have a shortcut.
 `by_quadrature(target, prior)` integrates numerator and denominator against the prior. It never uses `posterior`
 or a shortcut. `test/test_target_crosscheck.jl` compares every target with it.
 
+## Ratios and pairs
+
+- A `BasicPosteriorTarget` follows the rule above. Any other `AbstractPosteriorTarget` defines its own `numerator` and
+  `denominator`, and its value is their ratio. Example: `PredictiveOdds`, a posterior odds.
+- If the parameter is a pair, as for `BivariateBinomialSample`, targets are functions of the vector `p`, e.g., `p[1] - p[2]`.
+
 ## Exceptions
 
-- `PosteriorVariance` is not an average of some h(μ), and is `var(post)`.
+- `PosteriorVariance` is not an average of some h(μ), and is `var(post)`. Such a target is a `NonlinearPosteriorTarget`:
+  it has no numerator or denominator, so confidence intervals need their own method.
 - `PosteriorDensity` is a point mass, not a function of μ, and is `pdf(post, μ)`.
 - Replication and future coverage are only defined for z-scores, so they throw an error unless σ = 1.
 
 ## Limits
 
+- For pairs, there is no numerical integration. The prior must be made of point masses, unless the target has a shortcut.
 - Without a formula, a sample extremely far from the prior gives `NaN`, because the density underflows.
 - Without a formula, a prior that does not suit the sample may give a confusing error or a meaningless number.
 - For a folded normal sample known only up to an interval, the likelihood is `NaN` for huge μ, so the posterior mean

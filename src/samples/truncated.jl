@@ -138,10 +138,6 @@ function Base.numerator(target::UntiltedLinearTarget)
     UntiltLinearFunctionalNumerator(target.target)
 end
 
-function (target::UntiltedLinearTarget)(d::Distribution)
-    numerator(target)(d) / denominator(target)(d)
-end
-
 
 struct UntiltedPosteriorTarget{T<:BasicPosteriorTarget} <: AbstractPosteriorTarget
     target::T
@@ -149,12 +145,6 @@ end
 
 function untilt(target::BasicPosteriorTarget)
     UntiltedPosteriorTarget(target)
-end
-
-
-
-function (target::UntiltedPosteriorTarget)(d::Distribution)
-    numerator(target)(d) / denominator(target)(d)
 end
 
 

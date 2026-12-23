@@ -28,6 +28,9 @@ const BivariateContinuousDirac{T} = Distributions.ProductDistribution{1,0, Tuple
 const BivariateGDirac{T} = Union{BivariateDirac{T},  BivariateContinuousDirac{T}}
 
 
+# For a pair of parameters, targets are functions of the vector of both.
+expectation(h, G::BivariateGDirac) = h([d.value for d in G.dists])
+
 #function posterior(::EBayesSample, G::BivariateGDirac)
 #    G
 #end

@@ -33,6 +33,8 @@ const SAMPLE_PRIOR_PAIRS = [
     end
 
     postmean = by_quadrature(PosteriorMean(Z), G)
+    @test_throws ArgumentError numerator(PosteriorVariance(Z))
+    @test_throws ArgumentError denominator(2.0 * PosteriorVariance(Z))
     @test PosteriorVariance(Z)(G) ≈ by_quadrature(PosteriorSecondMoment(Z, postmean), G) rtol = 1e-6 atol = 1e-12
 
     for target in (
