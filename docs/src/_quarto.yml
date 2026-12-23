@@ -14,6 +14,7 @@ book:
           - manual/estimands.qmd
           - manual/convexpriors.qmd 
           - manual/flocalizations.qmd 
+          - manual/datasets.qmd
         - part: "Vignettes"
           chapters:
           - vignettes/REBayes.qmd

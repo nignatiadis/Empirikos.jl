@@ -1,5 +1,15 @@
 export Norberg
 
+"""
+    Norberg
+
+Group life insurance in Norway: number of deaths and exposure for 72 occupational groups. The samples use
+the exposure divided by 344, as in the R package REBayes.
+
+Reference:
+
+> Norberg, R. (1989). Experience rating in group life insurance. *Scandinavian Actuarial Journal*, 1989(4), 194–224.
+"""
 module Norberg
 
 using CSV

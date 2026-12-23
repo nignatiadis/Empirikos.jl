@@ -31,7 +31,7 @@ const AshPriors = Dict(
 Flexible Gaussian Mixture distributions described in
 
 > Marron, J. Steve, and Matt P. Wand. Exact mean integrated squared error.
-The Annals of Statistics (1992): 712-736.
+> The Annals of Statistics (1992): 712-736.
 """
 const MarronWandGaussianMixtures = Dict(
     :KurtoticUnimodal => MixtureModel([Normal(0, 1), Normal(0, 0.1)], [2 / 3, 1 / 3]),

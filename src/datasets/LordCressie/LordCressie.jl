@@ -1,5 +1,15 @@
 export LordCressie
 
+"""
+    LordCressie
+
+Scores `x` of 12,990 students on a psychological test with 20 questions. `N1` counts the students with each score.
+
+Reference:
+
+> Lord, F. M. and Cressie, N. (1975). An empirical Bayes procedure for finding an interval estimate.
+> *Sankhyā: The Indian Journal of Statistics, Series B*, 37(1), 1–9.
+"""
 module LordCressie
 
 using CSV

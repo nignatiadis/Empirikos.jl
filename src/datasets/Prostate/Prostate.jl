@@ -3,19 +3,18 @@ export Prostate
 """
     Prostate
 
-The dataset is from the following reference:
+Z-scores of 6,033 genes, from two-sample t-tests that compare the gene expression of 52 prostate cancer patients
+and 50 healthy controls.
 
-> Dinesh Singh, Phillip G. Febbo, Kenneth Ross, Donald G. Jackson, Judith Manola,
- Christine Ladd, Pablo Tamayo, Andrew A. Renshaw, Anthony V. D’Amico, Jerome P. Richie,
- Eric S. Lander, Massimo Loda, Philip W. Kantoff, Todd R. Golub, and William R. Sellers.
- Gene expression correlates of clinical prostate cancer behavior.
- Cancer cell, 1(2): 203–209, 2002.
+Reference:
 
-See the following monograph for further illustrations
-of empirical Bayes methods on this dataset:
+> Singh, D. et al. (2002). Gene expression correlates of clinical prostate cancer behavior.
+> *Cancer Cell*, 1(2), 203–209.
 
-> Bradley Efron. Large-scale inference: Empirical Bayes methods for estimation, testing,
-  and prediction. Cambridge University Press, 2012
+See the following monograph for further illustrations of empirical Bayes methods on this dataset:
+
+> Efron, B. (2012). *Large-Scale Inference: Empirical Bayes Methods for Estimation, Testing, and Prediction*.
+> Cambridge University Press.
 """
 module Prostate
 

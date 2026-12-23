@@ -27,6 +27,10 @@ end
 #    include("test_dict_function.jl")
 #end
 
+@testset "Datasets" begin
+    include("test_datasets.jl")
+end
+
 @testset "EBayes Intervals" begin
     include("test_intervals.jl")
 end
