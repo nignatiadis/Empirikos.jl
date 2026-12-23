@@ -70,28 +70,29 @@ function StatsBase.fit(method::ConvexMinimumDistanceMethod, Zs; kwargs...)
     _fit(method, Zs)
 end
 
-function _fit(npmle::NPMLE, Zs)
-    (; convexclass) = npmle
-    solver = with_defaults(npmle.solver)
-    model = Model(solver)
-    A = rescaled_pdf(convexclass, Zs)
-    w = multiplicity(Zs) ./ nobs(Zs)
-    g = npmle_weights!(model, solver.optimizer_constructor, A, w)
-    FittedConvexMinimumDistance(convexclass(g), npmle, model)
-end
+# Package extensions add faster methods of `_fit(npmle, Zs, optimizer)` for specific solvers.
+_fit(npmle::NPMLE, Zs) = _fit(npmle, Zs, with_defaults(npmle.solver).optimizer_constructor)
 
-# Maximize `sum(w .* log.(A * g))` over mixing weights `g`. Package extensions add faster methods
-# for specific solvers.
-function npmle_weights!(model, optimizer, A, w)
-    n, K = size(A)
-    @variable(model, g[1:K] >= 0)
-    @constraint(model, sum(g) == 1)
+function _fit(npmle::NPMLE, Zs, optimizer)
+    (; convexclass, solver) = npmle
+    model = Model(with_defaults(solver))
+
+    π = Empirikos.prior_variable!(model, convexclass)
+    # the output is equal to the marginal density (for each Z_i) up to a multiplicative constant
+    # such an approach is more stable numerically
+    f = rescaled_pdf.(π, Zs)
+
+    _mult = multiplicity(Zs) ./ nobs(Zs)
+    n = length(_mult)
+
     @variable(model, u)
-    @constraint(model, vcat(u, A * g, w) in MathOptInterface.RelativeEntropyCone(2n + 1))
+
+    @constraint(model, vcat(u, f, _mult) in MathOptInterface.RelativeEntropyCone(2n + 1))
     @objective(model, Min, u)
     optimize!(model)
     check_moi_optimal(model)
-    JuMP.value.(g)
+    estimated_prior = π()
+    FittedConvexMinimumDistance(estimated_prior, npmle, model)
 end
 
 """

@@ -33,11 +33,19 @@ function low_rank(A; tol = 1e-11)
     end
 end
 
-# The NPMLE maximizes the geometric mean ∏ᵢ (A g)ᵢ^wᵢ over the mixing weights g. With A ≈ Q R,
-# its dual has only r + 1 variables, and g are the multipliers of `R'η ≤ δ`.
-function Empirikos.npmle_weights!(model, ::Type{<:Hypatia.Optimizer}, A, w)
+# As in the general version, `f = A * g` are the rescaled marginal densities of the samples under
+# the prior with mixing weights `g`. With A ≈ Q R, we have f ≈ Q y for the short vector y = R g.
+# The NPMLE maximizes the geometric mean ∏ᵢ fᵢ^wᵢ. We solve its dual, which has only r + 1
+# variables, and in which g are the multipliers of `R'η ≤ δ`.
+function Empirikos._fit(npmle::NPMLE, Zs, ::Type{<:Hypatia.Optimizer})
+    (; convexclass, solver) = npmle
+    model = Model(Empirikos.with_defaults(solver))
+
+    A = stack(Empirikos.rescaled_component_pdfs.(Ref(convexclass), Zs); dims = 1)
+    w = Empirikos.multiplicity(Zs) ./ nobs(Zs)
     Q, R = low_rank(A)
     r, K = size(R)
+
     @variable(model, δ)
     @variable(model, η[1:r])
     g = @constraint(model, δ .- R' * η in MathOptInterface.Nonnegatives(K))
@@ -45,7 +53,7 @@ function Empirikos.npmle_weights!(model, ::Type{<:Hypatia.Optimizer}, A, w)
     @objective(model, Min, δ)
     optimize!(model)
     Empirikos.check_moi_optimal(model)
-    dual(g)
+    Empirikos.FittedConvexMinimumDistance(convexclass(dual(g)), npmle, model)
 end
 
 end
