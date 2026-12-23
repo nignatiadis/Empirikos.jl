@@ -77,23 +77,35 @@ confint2 = confint(floc_interval, target2, Zs_standard)
 
 both_targets = [target1; target2]
 
-both_cis = confint.(floc_interval, both_targets, Zs_standard)
+both_cis = confint(floc_interval, both_targets, Zs_standard)
 @test both_cis[1] == confint1
 @test both_cis[2] == confint2
 
-both_cis_prefitted = confint.(floc_interval_prefitted, both_targets)
+both_cis_prefitted = confint(floc_interval_prefitted, both_targets)
 @test both_cis_prefitted == both_cis
 
-both_cis_level = confint.(floc_interval, both_targets, Zs_standard; level = 0.8)
+both_cis_level = confint(floc_interval, both_targets, Zs_standard; level = 0.8)
 @test both_cis == both_cis_level
 
-both_cis_prefitted_level = confint.(floc_interval_prefitted, both_targets; level = 0.8)
+both_cis_prefitted_level = confint(floc_interval_prefitted, both_targets; level = 0.8)
 @test both_cis_prefitted_level == both_cis
+
+@test confint(floc_interval_prefitted, [target1 target2]) == permutedims(both_cis)
+
+# The optimization method chosen by the user is used for all targets.
+floc_interval_bisection = Empirikos.@set floc_interval_prefitted.optimization_method = Empirikos.QuasiConvexBisection()
+both_cis_bisection = confint(floc_interval_bisection, both_targets)
+@test both_cis_bisection[1] == confint1_prefitted_bisection
+@test both_cis_bisection[2] == confint(floc_interval_bisection, target2)
+
+# All targets use the full dataset, so broadcasting over the targets and Zs is an error.
+@test_throws MethodError confint.(floc_interval, both_targets, Zs_standard)
+@test_throws MethodError confint.(floc_interval, PosteriorMean.(Zs_standard), Zs_standard)
 
 # Check if level is double-checked when using `confint` command.
 @test_throws ErrorException confint(floc_interval, target1; level = 0.95)
-@test_throws ErrorException confint.(floc_interval, both_targets, Zs_standard; level = 0.95)
-@test_throws ErrorException confint.(floc_interval_prefitted, both_targets; level = 0.1)
+@test_throws ErrorException confint(floc_interval, both_targets, Zs_standard; level = 0.95)
+@test_throws ErrorException confint(floc_interval_prefitted, both_targets; level = 0.1)
 
 # When target is marginal density, check whether it works for linear functionals.
 

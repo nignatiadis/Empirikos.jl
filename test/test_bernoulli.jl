@@ -20,6 +20,12 @@ Zs_summary = summarize(Zs)
 @test length(Zs_summary) == 2
 @test nobs(Zs_summary) == n
 
+# Broadcasting over a summary goes through its distinct samples
+@test response.(Zs_summary) == [0; 1]
+@test pdf.(Dirac(0.3), Zs_summary) ≈ [0.7; 0.3]
+@test loglikelihood.(Zs_summary, Dirac(0.3)) ≈ log.([0.7; 0.3])
+@test abs.(response.(Zs_summary) .- 1) == [1; 0]
+
 α = 0.11
 floc_dkw = DvoretzkyKieferWolfowitz(;α=α)
 floc_chisq = Empirikos.ChiSquaredFLocalization(;α=α)
@@ -141,13 +147,13 @@ for amari_ in (amari_with_F, amari_without_F)
     @test ci_second_mean.se ≈ std(response.(Zs))/sqrt(nobs(Zs)) atol = 1e-7
     @test amari_fit_prior_second_mean.unit_var_proxy ≈ mean(response.(Zs))*(1- mean(response.(Zs))) atol=1e-5
 
-    both_cis = confint.(amari_, [Empirikos.PriorMean(), Empirikos.PriorSecondMoment()], Zs)
+    both_cis = confint(amari_, [Empirikos.PriorMean(), Empirikos.PriorSecondMoment()], Zs)
     @test getfield.(both_cis, :α) ≈ [0.05; 0.05]
 
-    both_cis_kw = confint.(amari_, [Empirikos.PriorMean(), Empirikos.PriorSecondMoment()], Zs; level=0.95)
+    both_cis_kw = confint(amari_, [Empirikos.PriorMean(), Empirikos.PriorSecondMoment()], Zs; level=0.95)
     @test both_cis_kw == both_cis
 
-    both_cis_at_α = confint.(amari_, [Empirikos.PriorMean(), Empirikos.PriorSecondMoment()], Zs; level=1-α)
+    both_cis_at_α = confint(amari_, [Empirikos.PriorMean(), Empirikos.PriorSecondMoment()], Zs; level=1-α)
     @test both_cis_at_α == [ci_priormean; ci_second_mean]
 
     # some work towards AMARI with posterior mean
@@ -200,13 +206,15 @@ for amari_ in (amari_with_F, amari_without_F)
     ci_postmean_0 = confint(amari_, PosteriorMean(BinomialSample(0,1)), Zs; level=1-α)
     @test ci_postmean_0.lower ≈ 0 atol=1e-8
 
-    both_cis_postmean = confint.(amari_, identity(PosteriorMean.(BinomialSample.([0,1],1))), Zs)
+    both_cis_postmean = confint(amari_, PosteriorMean.(BinomialSample.([0,1],1)), Zs)
     @test getfield.(both_cis_postmean, :α) ≈ [0.05; 0.05]
 
-    both_cis_postmean_kw = confint.(amari_, identity(PosteriorMean.(BinomialSample.([0,1],1))), Zs; level=0.95)
+    both_cis_postmean_kw = confint(amari_, PosteriorMean.(BinomialSample.([0,1],1)), Zs; level=0.95)
     @test both_cis_postmean_kw == both_cis_postmean
 
-    both_cis_postmean_at_α = confint.(amari_, identity(PosteriorMean.(BinomialSample.([0,1],1))), Zs; level=1-α)
+    both_cis_postmean_at_α = confint(amari_, PosteriorMean.(BinomialSample.([0,1],1)), Zs; level=1-α)
     @test both_cis_postmean_at_α == [ci_postmean_0; ci_postmean]
+
+    @test_throws MethodError confint.(amari_, PosteriorMean.(Zs), Zs)
 
 end

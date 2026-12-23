@@ -538,32 +538,11 @@ function StatsBase.fit(method::AMARI, target, Zs; initialize=true, kwargs...)
 end
 
 
-function Base.broadcasted(::typeof(confint), amari::AMARI,
-    targets::AbstractArray{<:Empirikos.EBayesTarget}, Zs)
-
+# Many targets: the setup (plug-in prior, F-localization, modulus problem) is shared by all of them.
+function confint(amari::AMARI, targets::AbstractArray{<:EBayesTarget}, Zs; kwargs...)
     init_target = isa(targets[1], LinearEBayesTarget) ? targets[1] : denominator(targets[1])
     method = initialize_method(amari, init_target, Zs)
-
-    _ci =  confint(method, targets[1], Zs; initialize=false)
-    confint_vec = fill(_ci, axes(targets))
-    for (index, target) in enumerate(targets[2:end])
-        confint_vec[index+1] = confint(method, target, Zs; initialize=false)
-    end
-    confint_vec
-end
-
-function Base.broadcasted_kwsyntax(::typeof(confint), amari::AMARI,
-    targets::AbstractArray{<:Empirikos.EBayesTarget}, Zs; level=0.95, tail=:both)
-
-    init_target = isa(targets[1], LinearEBayesTarget) ? targets[1] : denominator(targets[1])
-    method = initialize_method(amari, init_target, Zs)
-
-    _ci =  confint(method, targets[1], Zs; initialize=false, level=level, tail=tail)
-    confint_vec = fill(_ci, axes(targets))
-    for (index, target) in enumerate(targets[2:end])
-        confint_vec[index+1] = confint(method, target, Zs; initialize=false, level=level, tail=tail)
-    end
-    confint_vec
+    map(target -> confint(method, target, Zs; initialize=false, kwargs...), targets)
 end
 
 

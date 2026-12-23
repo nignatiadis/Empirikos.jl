@@ -113,7 +113,7 @@ end
 
 function StatsBase.fit(method::FittedFLocalizationInterval{<:Empirikos.AbstractPosteriorTarget},
     target::Empirikos.AbstractPosteriorTarget)
-    opt = isnothing(method.method.optimization_method) ? default_floc_optimization_method(method.method.flocalization) : method.optimization_method
+    opt = isnothing(method.method.optimization_method) ? default_floc_optimization_method(method.method.flocalization) : method.method.optimization_method
     StatsBase.fit(method, target, opt)
 end
 
@@ -278,7 +278,7 @@ function StatsBase.fit(method::FLocalizationInterval{<:Empirikos.FittedFLocaliza
     postmean_range = range(min_postmean, stop=max_postmean, length=n_bisection)
     second_moment_targets = PosteriorSecondMoment.(location(target), postmean_range)
 
-    _tmp_confints = confint.(method, second_moment_targets)
+    _tmp_confints = confint(method, second_moment_targets)
 
     idx = argmin(getfield.(_tmp_confints, :lower))
 
@@ -377,31 +377,12 @@ function confint(
 end
 
 
-function Base.broadcasted(::typeof(confint), floc::FLocalizationInterval, targets, args...)
+# Many targets: the fitted F-localization and the optimization model are shared by all of them.
+function confint(floc::FLocalizationInterval, targets::AbstractArray{<:EBayesTarget}, args...; kwargs...)
     _fit = StatsBase.fit(floc, targets[1], args...)
-    confint_vec = fill(confint(_fit), axes(targets))
-    for (index, target) in enumerate(targets[2:end])
-        # TODO: Right now this would not work if args... specified non-default vexity.
-        confint_vec[index+1] = confint(StatsBase.fit(_fit, target))
+    cis = [confint(_fit; kwargs...)]
+    for target in targets[2:end]
+        push!(cis, confint(_fit, target; kwargs...))
     end
-    confint_vec
-end
-
-
-function Base.broadcasted_kwsyntax(
-    ::typeof(confint),
-    floc::FLocalizationInterval,
-    targets::AbstractArray,
-    args...;
-    level=0.95,
-    kwargs...,
-)
-    _fit = StatsBase.fit(floc, targets[1], args...)
-    _first_ci = confint(_fit; level=level, kwargs...)
-    confint_vec = fill(_first_ci, axes(targets))
-    for (index, target) in enumerate(targets[2:end])
-            # TODO: Right now this would not work if args... specified non-default vexity.
-        confint_vec[index + 1] = confint(_fit, target; level=level)
-    end
-    return confint_vec
+    reshape(cis, size(targets))
 end
