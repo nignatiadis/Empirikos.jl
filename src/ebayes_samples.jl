@@ -67,14 +67,14 @@ Base.isfinite(Z::EBayesSample) = Base.isfinite(response(Z))
 	marginalize(Z::EBayesSample, prior::Distribution)
 
 Given a `prior` distribution ``G`` and  `EBayesSample` ``Z``,
-return that marginal distribution of ``Z``. Works for `EBayesSample{Missing}``,
+return that marginal distribution of ``Z``. Works for `EBayesSample{Missing}`,
 i.e., no realization is needed.
 
 # Examples
 ```jldoctest
 julia> marginalize(StandardNormalSample(1.0), Normal(2.0, sqrt(3)))
 Normal{Float64}(μ=2.0, σ=1.9999999999999998)
-````
+```
 """
 function marginalize end
 

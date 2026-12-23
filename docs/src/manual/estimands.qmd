@@ -12,7 +12,7 @@ using Empirikos
 ```{julia}
 #| echo: false
 #| output: asis
-DocumenterQuarto.doc(Empirikos, :EBayesTarget)
+print(DocumenterQuarto.doc(Empirikos, :EBayesTarget))
 ```
 
 
@@ -21,7 +21,7 @@ DocumenterQuarto.doc(Empirikos, :EBayesTarget)
 ```{julia}
 #| echo: false
 #| output: asis
-DocumenterQuarto.doc(Empirikos, :PosteriorMean)
+print(DocumenterQuarto.doc(Empirikos, :PosteriorMean))
 ```
 
 
@@ -50,13 +50,13 @@ In addition to [`PosteriorMean`](@ref), other implemented posterior estimands ar
 ```{julia}
 #| echo: false
 #| output: asis
-DocumenterQuarto.doc(Empirikos, :PosteriorProbability)
+print(DocumenterQuarto.doc(Empirikos, :PosteriorProbability))
 ```
 
 ```{julia}
 #| echo: false
 #| output: asis
-DocumenterQuarto.doc(Empirikos, :PosteriorVariance)
+print(DocumenterQuarto.doc(Empirikos, :PosteriorVariance))
 ```
 
 
@@ -68,7 +68,7 @@ A special case of empirical Bayes estimands are linear functionals:
 ```{julia}
 #| echo: false
 #| output: asis
-DocumenterQuarto.doc(Empirikos, :LinearEBayesTarget)
+print(DocumenterQuarto.doc(Empirikos, :LinearEBayesTarget))
 ```
 
 
@@ -78,27 +78,35 @@ Currently available linear functionals:
 ```{julia}
 #| echo: false
 #| output: asis
-DocumenterQuarto.doc(Empirikos, :PriorDensity)
+print(DocumenterQuarto.doc(Empirikos, :PriorDensity))
 ```
 
 ```{julia}
 #| echo: false
 #| output: asis
-DocumenterQuarto.doc(Empirikos, :MarginalDensity)
+print(DocumenterQuarto.doc(Empirikos, :MarginalDensity))
 ```
 
 
 
 Posterior estimands such as [`PosteriorMean`](@ref) can be typically decomposed into two linear functionals, a `numerator` and a `denominator`:
 
-```{julia}
-#| echo: false
-#| output: asis
-DocumenterQuarto.doc(Empirikos, :numerator)
-```
+## `numerator`
 
+::: {.callout appearance="minimal"}
 ```{julia}
 #| echo: false
 #| output: asis
-DocumenterQuarto.doc(Empirikos, :denominator)
+print(DocumenterQuarto.process(@doc numerator(::Empirikos.BasicPosteriorTarget)))
 ```
+:::
+
+## `denominator`
+
+::: {.callout appearance="minimal"}
+```{julia}
+#| echo: false
+#| output: asis
+print(DocumenterQuarto.process(@doc denominator(::Empirikos.BasicPosteriorTarget)))
+```
+:::

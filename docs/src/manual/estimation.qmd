@@ -10,7 +10,7 @@ using Empirikos
 ```{julia}
 #| echo: false
 #| output: asis
-DocumenterQuarto.doc(Empirikos, :EBayesMethod)
+print(DocumenterQuarto.doc(Empirikos, :EBayesMethod))
 ```
 
 
@@ -30,7 +30,7 @@ For example, let us consider the nonparametric maximum likelihood estimator:
 ```{julia}
 #| echo: false
 #| output: asis
-DocumenterQuarto.doc(Empirikos, :NPMLE)
+print(DocumenterQuarto.doc(Empirikos, :NPMLE))
 ```
 
 
@@ -58,7 +58,7 @@ g_hat = fit(NPMLE(DiscretePriorClass(), Hypatia.Optimizer), Zs)
 ```{julia}
 #| echo: false
 #| output: asis
-DocumenterQuarto.doc(Empirikos, :KolmogorovSmirnovMinimumDistance)
+print(DocumenterQuarto.doc(Empirikos, :KolmogorovSmirnovMinimumDistance))
 ```
 
 

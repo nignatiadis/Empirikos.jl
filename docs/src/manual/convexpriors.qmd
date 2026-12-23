@@ -14,7 +14,7 @@ using Empirikos
 ```{julia}
 #| echo: false
 #| output: asis
-DocumenterQuarto.doc(Empirikos, :ConvexPriorClass)
+print(DocumenterQuarto.doc(Empirikos, :ConvexPriorClass))
 ```
 
 
@@ -24,19 +24,19 @@ Currently, the following choices for $\mathcal{G}$ are available:
 ```{julia}
 #| echo: false
 #| output: asis
-DocumenterQuarto.doc(Empirikos, :DiscretePriorClass)
+print(DocumenterQuarto.doc(Empirikos, :DiscretePriorClass))
 ```
 
 ```{julia}
 #| echo: false
 #| output: asis
-DocumenterQuarto.doc(Empirikos, :MixturePriorClass)
+print(DocumenterQuarto.doc(Empirikos, :MixturePriorClass))
 ```
 
 ```{julia}
 #| echo: false
 #| output: asis
-DocumenterQuarto.doc(Empirikos, :GaussianScaleMixtureClass)
+print(DocumenterQuarto.doc(Empirikos, :GaussianScaleMixtureClass))
 ```
 
 
