@@ -61,6 +61,14 @@ end
     include("test_targets.jl")
 end
 
+@testset "Targets vs direct integration" begin
+    include("test_target_crosscheck.jl")
+end
+
+@testset "Targets for pairs" begin
+    include("test_bivariate_targets.jl")
+end
+
 @testset "Chi-squared F localization" begin
     include("test_lord_cressie.jl")
 end

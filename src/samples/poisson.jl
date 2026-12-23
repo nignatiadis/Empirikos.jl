@@ -47,10 +47,6 @@ end
 
 # Conjugate computations
 
-function default_target_computation(::BasicPosteriorTarget, ::PoissonSample, ::Gamma)
-    Conjugate()
-end
-
 function marginalize(Z::PoissonSample, prior::Gamma)
     E = nuisance_parameter(Z)
     (; α, θ) = prior
@@ -59,7 +55,7 @@ function marginalize(Z::PoissonSample, prior::Gamma)
     NegativeBinomial(α, p)
 end
 
-function posterior(Z::PoissonSample, prior::Gamma)
+function posterior(Z::PoissonSample{<:Number}, prior::Gamma)
     E = nuisance_parameter(Z)
     (; α, θ) = prior
     β = 1 / θ

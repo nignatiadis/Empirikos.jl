@@ -24,57 +24,63 @@ _support(::LinearEBayesTarget) = Interval(-Inf, +Inf)
 location(::LinearEBayesTarget) = nothing
 
 
-abstract type AbstractTargetComputation end
+#---------------------------------------------------------------------------------------
+# How targets are evaluated
+#
+# Basic posterior targets: get the posterior, then summarize it.
+# Other posterior targets: define `numerator` and `denominator`; the value is their ratio.
+# Linear targets: integrate target(μ) against the prior.
+#
+# A new target only needs target(μ::Number). A method of `posterior_value` provides a shortcut.
+# `posterior(Z, prior)` always works: it is numerical if there is no closed form.
+#---------------------------------------------------------------------------------------
 
-struct Conjugate <: AbstractTargetComputation end
-struct NumeratorOfConjugate <: AbstractTargetComputation end
-struct QuadgkQuadrature <: AbstractTargetComputation end
+(target::BasicPosteriorTarget)(prior::Distribution) =
+    posterior_value(target, posterior(location(target), prior))
 
-struct LinearOverLinear{N,D} <: AbstractTargetComputation
-    num::N
-    denom::D
+(target::AbstractPosteriorTarget)(prior::Distribution) =
+    numerator(target)(prior) / denominator(target)(prior)
+
+(target::LinearEBayesTarget)(prior::Distribution) = by_quadrature(target, prior)
+
+# Only reached if the target does not define target(μ::Number).
+(target::EBayesTarget)(::Number) =
+    throw(ArgumentError("$(nameof(typeof(target))) is not defined pointwise, i.e., as a function of μ."))
+
+"""
+    posterior_value(target, post)
+
+Value of a posterior `target` when the posterior distribution is `post`. By default, this is the
+expectation of `target(μ)` for `μ ~ post`. Add a method to provide a shortcut.
+"""
+posterior_value(target, post) = expectation(target, post)
+
+# E[h(μ)] for μ ~ dbn
+expectation(h, dbn::Dirac) = h(dbn.value)
+expectation(h, dbn::DiscreteNonParametric) = sum(p * h(μ) for (μ, p) in zip(support(dbn), probs(dbn)))
+expectation(h, dbn::ContinuousUnivariateDistribution) = quadgk(μ -> h(μ) * pdf(dbn, μ), minimum(dbn), maximum(dbn))[1]
+# Each component uses the shortcut of the target, if it has one.
+expectation(h, dbn::MixtureModel) = sum(p * posterior_value(h, c) for (p, c) in zip(probs(dbn), components(dbn)))
+
+"""
+    by_quadrature(target, prior; kwargs...)
+
+Compute `target(prior)` by integrating (or summing) against the prior. This never uses conjugacy or
+closed-form shortcuts, so it serves as an independent check of `target(prior)`. It is slower, and
+can underflow when the sample is far from the prior. `kwargs` are passed to `quadgk`.
+"""
+function by_quadrature(target::LinearEBayesTarget, prior::ContinuousUnivariateDistribution; kwargs...)
+    _interval = intersect(_support(target), _support(prior))
+    quadgk(μ -> target(μ) * pdf(prior, μ), leftendpoint(_interval), rightendpoint(_interval); kwargs...)[1]
 end
 
-Base.numerator(lin::LinearOverLinear) = lin.num
-Base.denominator(lin::LinearOverLinear) = lin.denom
+by_quadrature(target::LinearEBayesTarget, prior; kwargs...) = expectation(target, prior)
 
+by_quadrature(target::LinearEBayesTarget, prior::MixtureModel; kwargs...) =
+    sum(p * by_quadrature(target, c; kwargs...) for (p, c) in zip(probs(prior), components(prior)))
 
-
-function (target::EBayesTarget)(prior)
-    _loc = location(target) #TODO What about targets w/o location -> make it a trait!
-    _comp = default_target_computation(target, _loc, prior)
-    compute_target(_comp, target, _loc, prior)
-end
-
-function compute_target(comp::AbstractTargetComputation, target, prior)
-    compute_target(comp, target, location(target), prior)
-end
-
-
-
-function default_target_computation(target::LinearEBayesTarget, sample, prior)
-    QuadgkQuadrature()
-end
-
-function default_target_computation(target::AbstractPosteriorTarget, sample, prior)
-    LinearOverLinear(nothing, nothing)
-end
-
-function compute_target(lin::LinearOverLinear, target::AbstractPosteriorTarget, sample, prior)
-    # TODO: Actually take advantage of options in LinearOverLinear fields
-    _num = numerator(target)(prior)
-    _denom = denominator(target)(prior)
-    _num/_denom
-end
-
-# TODO: Allow setting tolerances.
-function compute_target(lin::QuadgkQuadrature, target::LinearEBayesTarget, sample, prior::ContinuousUnivariateDistribution)
-   _interval = intersect(_support(target), _support(prior))
-   _lower = leftendpoint(_interval)
-   _upper = rightendpoint(_interval)
-   quadgk( μ -> target(μ)*pdf(prior,μ), _lower, _upper)[1]
-end
-
+by_quadrature(target::AbstractPosteriorTarget, prior; kwargs...) =
+    by_quadrature(numerator(target), prior; kwargs...) / by_quadrature(denominator(target), prior; kwargs...)
 
 
 Base.@kwdef struct AffineTransformedLinearTarget{T, I, S} <: LinearEBayesTarget
@@ -91,7 +97,8 @@ end
 
 Base.:*(t::LinearEBayesTarget, s::Number) = s*t
 
-(t::AffineTransformedLinearTarget)(prior::Union{<:Number, <:Distribution}) = t.b * t.target(prior) + t.a
+(t::AffineTransformedLinearTarget)(μ::Number) = t.b * t.target(μ) + t.a
+(t::AffineTransformedLinearTarget)(prior::Distribution) = t.b * t.target(prior) + t.a
 
 
 
@@ -192,7 +199,7 @@ location(target::AbstractPosteriorTarget) = target.Z
 
 
 """
-    Base.denominator(target::AbstractPosteriorTarget)
+    Base.denominator(target::BasicPosteriorTarget)
 
 Suppose a posterior target ``\\theta_G(z)``, such as the posterior mean can be written as:
 ```math
@@ -201,9 +208,9 @@ Suppose a posterior target ``\\theta_G(z)``, such as the posterior mean can be w
 
 For example, for the posterior mean ``h(\\mu) =  \\mu \\cdot p(z \\mid \\mu)``. Then `Base.denominator`
 returns the linear functional representing ``G \\mapsto f_G(z)`` (i.e., typically the marginal density).
-Also see [`Base.numerator(::AbstractPosteriorTarget)`](@ref).
+Also see [`Base.numerator(::BasicPosteriorTarget)`](@ref).
 """
-Base.denominator(target::AbstractPosteriorTarget) = MarginalDensity(location(target))
+Base.denominator(target::BasicPosteriorTarget) = MarginalDensity(location(target))
 
 struct PosteriorTargetNumerator{T} <: LinearEBayesTarget
     posterior_target::T
@@ -211,14 +218,10 @@ end
 
 location(target::PosteriorTargetNumerator) = location(target.posterior_target)
 
-function default_target_computation(target::PosteriorTargetNumerator{<:BasicPosteriorTarget}, sample, prior)
-    _post_target = default_target_computation(target.posterior_target, sample, prior)
-    _post_target == Conjugate() ? NumeratorOfConjugate() : QuadgkQuadrature()
-end
-
-function compute_target(::NumeratorOfConjugate, post_numerator::PosteriorTargetNumerator, sample, prior)
-    _post = post_numerator.posterior_target
-    post_numerator.posterior_target(prior) * denominator(_post)(prior)
+# The numerator is linear in the prior, which is what optimization over priors needs.
+function (post_numerator::PosteriorTargetNumerator)(prior::Distribution)
+    target = post_numerator.posterior_target
+    target(prior) * denominator(target)(prior)
 end
 
 function (post_numerator::PosteriorTargetNumerator)(μ::Number)
@@ -227,7 +230,7 @@ function (post_numerator::PosteriorTargetNumerator)(μ::Number)
 end
 
 """
-    Base.numerator(target::AbstractPosteriorTarget)
+    Base.numerator(target::BasicPosteriorTarget)
 
 Suppose a posterior target ``\\theta_G(z)``, such as the posterior mean can be written as:
 ```math
@@ -237,7 +240,21 @@ Suppose a posterior target ``\\theta_G(z)``, such as the posterior mean can be w
 For example, for the posterior mean ``h(\\mu) =  \\mu \\cdot p(z \\mid \\mu)``. Then `Base.numerator`
 returns the linear functional representing ``G \\mapsto a_G(z)``.
 """
-Base.numerator(target::AbstractPosteriorTarget) = PosteriorTargetNumerator(target)
+Base.numerator(target::BasicPosteriorTarget) = PosteriorTargetNumerator(target)
+
+"""
+    NonlinearPosteriorTarget <: BasicPosteriorTarget
+
+Posterior targets that are not an average of some h(μ) over the posterior, e.g., the posterior variance.
+They are not a ratio of linear functionals of the prior, so they have no numerator or denominator.
+Confidence intervals need their own method, as `FLocalizationInterval` has for `PosteriorVariance`.
+"""
+abstract type NonlinearPosteriorTarget <: BasicPosteriorTarget end
+
+Base.numerator(target::NonlinearPosteriorTarget) = _throw_nonlinear(target)
+Base.denominator(target::NonlinearPosteriorTarget) = _throw_nonlinear(target)
+_throw_nonlinear(target) =
+    throw(ArgumentError("$(nameof(typeof(target))) is not a ratio of linear functionals of the prior."))
 
 
 struct PosteriorTargetNullHypothesis{T,S} <: LinearEBayesTarget
@@ -247,11 +264,10 @@ end
 
 location(target::PosteriorTargetNullHypothesis) = location(target.posterior_target)
 
-function (post_null::PosteriorTargetNullHypothesis)(prior::T) where {T<:Union{Distribution,Number}}
-    c = post_null.c
-    _post = post_null.posterior_target
-    numerator(_post)(prior) - c * denominator(_post)(prior)
-end
+(t::PosteriorTargetNullHypothesis)(μ::Number) =
+    numerator(t.posterior_target)(μ) - t.c * denominator(t.posterior_target)(μ)
+(t::PosteriorTargetNullHypothesis)(prior::Distribution) =
+    numerator(t.posterior_target)(prior) - t.c * denominator(t.posterior_target)(prior)
 
 
 
@@ -269,9 +285,11 @@ end
 
 Base.:*(t::BasicPosteriorTarget, s::Number) = s*t
 
-(t::AffineTransformedPosteriorTarget)(prior::Union{<:Number, <:Distribution}) = t.b * t.target(prior) + t.a
+(t::AffineTransformedPosteriorTarget)(μ::Number) = t.b * t.target(μ) + t.a
+(t::AffineTransformedPosteriorTarget)(prior::Distribution) = t.b * t.target(prior) + t.a
 
 location(target::AffineTransformedPosteriorTarget) = location(target.target)
+Base.denominator(target::AffineTransformedPosteriorTarget) = denominator(target.target)
 
 """
     PosteriorDensity(Z::EBayesSample, μ) <: AbstractPosteriorTarget
@@ -287,13 +305,7 @@ struct PosteriorDensity{T,S} <: BasicPosteriorTarget
     μ::S
 end
 
-function compute_target(::Conjugate, target::PosteriorDensity, Z::EBayesSample, prior)
-    pdf(posterior(Z, prior), target.μ)
-end
-
-function (target::PosteriorDensity)(μ::Number)
-    one(Float64)
-end
+posterior_value(target::PosteriorDensity, post) = pdf(post, target.μ)
 
 
 
@@ -311,9 +323,7 @@ struct PosteriorMean{T} <: BasicPosteriorTarget
     Z::T
 end
 
-function compute_target(::Conjugate, postmean::PosteriorMean, Z::EBayesSample, prior)
-    mean(posterior(Z, prior))
-end
+posterior_value(::PosteriorMean, post) = mean(post)
 
 function (postmean::PosteriorMean)(μ::Number)
     μ
@@ -336,15 +346,6 @@ E_{\\text{Symm}[G]}[\\mu \\mid Z=z], \\text{where Symm}[G] := \\varepsilon \\cdo
 """
 struct SymmetrizedPosteriorMean{T} <: BasicPosteriorTarget
     Z::T
-end
-
-function compute_target(::Conjugate, target::SymmetrizedPosteriorMean, Z::EBayesSample, prior)
-    reflected_prior = -1*prior
-    symm_prior = MixtureModel([prior, reflected_prior], [0.5, 0.5])
-    return compute_target(Conjugate(), PosteriorMean(Z), Z, symm_prior)
-end
-function (target::SymmetrizedPosteriorMean)(μ::Number)
-    μ 
 end
 
 function Base.show(io::IO, target::SymmetrizedPosteriorMean)
@@ -370,11 +371,7 @@ end
 
 PosteriorSecondMoment(z) = PosteriorSecondMoment(z, zero(Float64))
 
-function compute_target(::Conjugate, postmoment::PosteriorSecondMoment, Z::EBayesSample, prior)
-    _post = posterior(Z, prior)
-    c = postmoment.c
-    var(_post) + abs2(mean(_post) - c)
-end
+posterior_value(target::PosteriorSecondMoment, post) = var(post) + abs2(mean(post) - target.c)
 
 function (postmoment::PosteriorSecondMoment)(μ::Number)
     abs2(μ - postmoment.c)
@@ -391,17 +388,12 @@ V_G[\\mu_i \\mid Z_i = z]
 ```
 
 """
-struct PosteriorVariance{T} <: BasicPosteriorTarget
+struct PosteriorVariance{T} <: NonlinearPosteriorTarget
     Z::T
 end
 PosteriorVariance() = PosteriorVariance(missing)
 
-function compute_target(::Conjugate, postmean::PosteriorVariance, Z::EBayesSample, prior)
-    var(posterior(Z, prior))
-end
-
-Base.numerator(::PosteriorVariance) = throw("Posterior Variance is not fractional.")
-Base.denominator(::PosteriorVariance) = throw("Posterior Variance is not fractional.")
+posterior_value(::PosteriorVariance, post) = var(post)
 
 
 """
@@ -420,9 +412,7 @@ struct PosteriorProbability{T,S} <: BasicPosteriorTarget
 end
 
 
-function compute_target(::Conjugate, postprob::PosteriorProbability, Z::EBayesSample, prior)
-    StatsDiscretizations.pdf(posterior(Z, prior), postprob.s)
-end
+posterior_value(target::PosteriorProbability, post) = StatsDiscretizations.pdf(post, target.s)
 
 function (postprob::PosteriorProbability{T, <:Interval})(μ::Number) where {T}
     _interval = postprob.s
@@ -438,6 +428,14 @@ end
 function _support(target::PosteriorTargetNumerator{<:PosteriorProbability})
     target.posterior_target.s
 end
+
+"""
+    SignedPosteriorTarget{T} <: BasicPosteriorTarget
+
+Posterior targets whose definition depends on the sign of `Z`, e.g., "μ has the same sign as Z".
+If only |Z| is observed, they are averaged over the two possible signs.
+"""
+abstract type SignedPosteriorTarget{T} <: BasicPosteriorTarget end
 
 """
     SignAgreementProbability(Z) <: AbstractPosteriorTarget
@@ -459,24 +457,9 @@ for foldednormal sample we define by the continuous extension so that it takes t
 and for normal samples we define a right-continuous extension, setting it equal to
 ``P_{G}{\\mu > 0 \\mid Z=0}``.
 """
-struct SignAgreementProbability{T} <: BasicPosteriorTarget
+struct SignAgreementProbability{T} <: SignedPosteriorTarget{T}
     Z::T
 end
-
-location(target::SignAgreementProbability) = target.Z
-
-function (target::SignAgreementProbability)(prior::Distribution)
-    z = target.Z.Z
-    num_val = numerator(target)(prior)
-    den_val = denominator(target)(prior)
-    return num_val / den_val
-end
-
-
-struct SignAgreementProbabilityNumerator{T} <: LinearEBayesTarget
-    Z::T
-end
-Base.numerator(t::SignAgreementProbability) = SignAgreementProbabilityNumerator(location(t))
 
 """
     ReplicationProbability(Z::EBayesSample) <: AbstractPosteriorTarget
@@ -497,22 +480,13 @@ for foldednormal sample we define by the continuous extension so that it takes t
 and for normal samples we define a right-continuous extension, setting it equal to
 ``P_{G}{Z' > 1.96 \\mid Z=0}``.
 """
-struct ReplicationProbability{T} <: BasicPosteriorTarget
+struct ReplicationProbability{T} <: SignedPosteriorTarget{T}
     Z::T
+    function ReplicationProbability(Z::T) where {T}
+        _check_z_score(Z)
+        new{T}(Z)
+    end
 end
-location(target::ReplicationProbability) = target.Z
-
-function (target::ReplicationProbability)(prior::Distribution)
-    num_val = numerator(target)(prior)
-    den_val = denominator(target)(prior)
-    return num_val / den_val
-end
-
-struct ReplicationProbability_num{T} <: LinearEBayesTarget
-    Z::T
-end
-
-Base.numerator(t::ReplicationProbability) = ReplicationProbability_num(location(t))
 
 """
     FutureCoverageProbability(Z::EBayesSample) <: AbstractPosteriorTarget
@@ -528,23 +502,16 @@ And for normal samples this is defined as
 P_{G}{Z \\in Z' \\pm 1.96 \\mid Z=z}
 ```
 """
-struct FutureCoverageProbability{T} <: BasicPosteriorTarget
+struct FutureCoverageProbability{T} <: SignedPosteriorTarget{T}
     Z::T
-end
-location(target::FutureCoverageProbability) = target.Z
-
-
-function (target::FutureCoverageProbability)(prior::Distribution)
-    num_val = numerator(target)(prior)
-    den_val = denominator(target)(prior)
-    return num_val / den_val
+    function FutureCoverageProbability(Z::T) where {T}
+        _check_z_score(Z)
+        new{T}(Z)
+    end
 end
 
-struct FutureCoverageProbabilityNumerator{T} <: LinearEBayesTarget
-    Z::T
-end
-
-Base.numerator(t::FutureCoverageProbability) = FutureCoverageProbabilityNumerator(location(t))
+_check_z_score(Z) = isone(nuisance_parameter(Z)) ||
+    throw(ArgumentError("This target is only defined for z-scores, i.e., samples with σ = 1."))
 
 # Some additional linear targets that we keep unexported for now.
 

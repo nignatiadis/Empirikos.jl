@@ -88,13 +88,6 @@ end
 
 
 # Conjugate computations
-function default_target_computation(::BasicPosteriorTarget,
-    ::AbstractNormalSample,
-    ::Normal
-)
-    Conjugate()
-end
-
 function marginalize(Z::AbstractNormalSample, prior::Normal)
     prior_var = var(prior)
     prior_μ = mean(prior)
@@ -104,7 +97,7 @@ function marginalize(Z::AbstractNormalSample, prior::Normal)
 end
 
 
-function posterior(Z::AbstractNormalSample, prior::Normal)
+function posterior(Z::AbstractNormalSample{<:Number}, prior::Normal)
     z = response(Z)
     sigma_squared = var(Z)
     prior_mu = mean(prior)
@@ -160,68 +153,36 @@ function marginalize(Z::AbstractNormalSample, prior::Uniform)
 end
 
 
-# Sign agreement probability for NormalSample
-function (t::SignAgreementProbabilityNumerator{<:NormalSample})(prior::Distribution)
-    z_val = t.Z.Z
-    if z_val >= 0
-        positive_set = Interval{:open,:open}(0.0, Inf)
-        return numerator(PosteriorProbability(t.Z, positive_set))(prior)
-    else
-        negative_set = Interval{:open,:open}(-Inf, 0.0)
-        return numerator(PosteriorProbability(t.Z, negative_set))(prior)
-    end
+# Targets for z-scores that depend on the sign of Z.
+# We use signbit, so that Z = 0.0 counts as positive and Z = -0.0 as negative. The latter
+# represents the negative sign of a FoldedNormalSample at 0.
+_isnegative(Z::AbstractNormalSample) = signbit(response(Z))
+
+# P(Z' significant with the same sign as Z), for Z' ~ dbn
+_replicates(Z::AbstractNormalSample, dbn) = _isnegative(Z) ? cdf(dbn, -1.96) : ccdf(dbn, 1.96)
+
+# P(Z in Z' ± 1.96), for Z' ~ dbn
+function _covers(Z::AbstractNormalSample, dbn)
+    z = response(Z)
+    cdf(dbn, z + 1.96) - cdf(dbn, z - 1.96)
 end
 
-#Replication probability for NormalSample
-function (t::ReplicationProbability_num{<:NormalSample})(prior::Distribution)
-    z_val = t.Z.Z 
-    lower = Distributions.minimum(prior)
-    upper = Distributions.maximum(prior)
-    if z_val >= 0
-        term_plus, _ = quadgk(μ -> begin
-            pdf(Normal(μ, 1), z_val) * ccdf(Normal(μ, 1), 1.96) * pdf(prior, μ)
-        end, lower, upper)
-        return term_plus
-    else
-        term_minus, _ = quadgk(μ -> begin
-            pdf(Normal(μ, 1), z_val) * cdf(Normal(μ, 1), -1.96) * pdf(prior, μ)
-        end, lower, upper)
-        return term_minus
-    end
-end
+# Distribution of a replication Z' when μ ~ post
+_replication_distribution(post::Normal) = Normal(mean(post), sqrt(1 + var(post)))
 
-#Future coverage probability for NormalSample
-function (t::FutureCoverageProbabilityNumerator{<:NormalSample})(prior::Normal)
-    z_val = t.Z.Z 
-    m = mean(prior)
-    τ = std(prior)
-    σm = sqrt(1 + τ^2)
-    fz = pdf(Normal(m, σm),  z_val)
-    mz = (m + τ^2 * z_val) / (1 + τ^2)
-    σ = sqrt(1 + τ^2 / (1 + τ^2))
-    prob = cdf(Normal(mz,  σ),  z_val + 1.96) - cdf(Normal(mz,  σ),  z_val - 1.96)
-    return fz * prob
-end
+(target::SignAgreementProbability{<:AbstractNormalSample})(μ::Number) = float(_isnegative(target.Z) ? μ < 0 : μ > 0)
+(target::ReplicationProbability{<:AbstractNormalSample})(μ::Number) = _replicates(target.Z, Normal(μ, 1))
+(target::FutureCoverageProbability{<:AbstractNormalSample})(μ::Number) = _covers(target.Z, Normal(μ, 1))
 
-function (t::FutureCoverageProbabilityNumerator{<:NormalSample})(prior::Distribution)
-    z_val = t.Z.Z
-    lower = Distributions.minimum(prior)
-    upper = Distributions.maximum(prior)
-    term, _ = quadgk(μ -> begin
-        pdf(Normal(μ, 1), z_val) * (cdf(Normal(μ, 1), z_val+1.96) - cdf(Normal(μ, 1), z_val-1.96)) * pdf(prior, μ)
-    end, lower, upper)
-    
-    return term
-end
-function default_target_computation(::BasicPosteriorTarget,
-    ::AbstractNormalSample,
-    ::Uniform
-)
-    Conjugate()
-end
+posterior_value(target::SignAgreementProbability{<:AbstractNormalSample}, post::ContinuousUnivariateDistribution) =
+    _isnegative(target.Z) ? cdf(post, 0.0) : ccdf(post, 0.0)
+posterior_value(target::ReplicationProbability{<:AbstractNormalSample}, post::Normal) =
+    _replicates(target.Z, _replication_distribution(post))
+posterior_value(target::FutureCoverageProbability{<:AbstractNormalSample}, post::Normal) =
+    _covers(target.Z, _replication_distribution(post))
 
 
-function posterior(Z::AbstractNormalSample, prior::Uniform)
+function posterior(Z::AbstractNormalSample{<:Number}, prior::Uniform)
     z = response(Z)
     σ = std(Z)
     a = prior.a        
@@ -241,6 +202,6 @@ end
 function marginalize(Z::AbstractNormalSample, prior::Distributions.AffineDistribution)
     (;μ,σ,ρ) = prior
     iszero(σ) && throw(ArgumentError("σ must be non-zero"))
-    Zprime = NormalSample(response(Z), std(Z)/σ)
+    Zprime = NormalSample(response(Z), std(Z)/abs(σ))
     μ + σ * marginalize(Zprime, ρ)
 end

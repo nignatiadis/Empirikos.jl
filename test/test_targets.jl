@@ -20,11 +20,9 @@ _num = lfsr_numerator(prior)
 _denom = lfsr_denominator(prior)
 @test _num / _denom == 0.5
 
-@test Empirikos.default_target_computation(lfsr_numerator, location(lfsr_numerator), prior) == Empirikos.NumeratorOfConjugate()
-@test Empirikos.compute_target(Empirikos.NumeratorOfConjugate(), lfsr_numerator, prior) == _num
 
-@test Empirikos.compute_target(Empirikos.QuadgkQuadrature(), lfsr_numerator, prior) ≈ _num
-@test Empirikos.compute_target(Empirikos.QuadgkQuadrature(), lfsr_denominator, prior) ≈ _denom
+@test Empirikos.by_quadrature(lfsr_numerator, prior) ≈ _num
+@test Empirikos.by_quadrature(lfsr_denominator, prior) ≈ _denom
 
 @test numerator(lfsr_0)(Uniform(-1.0,0.0)) == 0.0
 
@@ -45,27 +43,25 @@ num_target_binomial(0.4)
 
 #Empirikos.PosteriorTargetNumerator{PosteriorMean{BinomialSample{Int64,Int64}}})
 
-@test Empirikos.default_target_computation(num_target_gaussian, location(num_target_gaussian), prior) == Empirikos.NumeratorOfConjugate()
-@test Empirikos.compute_target(Empirikos.NumeratorOfConjugate(), num_target_gaussian, prior) == num_target_gaussian(prior)
 
-Empirikos.compute_target(Empirikos.QuadgkQuadrature(), lfsr_numerator, prior)
+Empirikos.by_quadrature(lfsr_numerator, prior)
 
 Z = location(num_target_gaussian)
 
 @test quadgk(μ-> likelihood(Z, μ)*μ*pdf(prior,μ), -Inf, +Inf)[1] ≈  num_target_gaussian(prior)
 @test quadgk(μ-> likelihood(Z, μ)*μ*pdf(prior,μ), -Inf, +Inf)[1] ==
-     Empirikos.compute_target(Empirikos.QuadgkQuadrature(), numerator(postmean_target), prior)
+     Empirikos.by_quadrature(numerator(postmean_target), prior)
 
 # Second moment around c ≠ 0: quadrature should agree with the conjugate computation
 second_moment_num = numerator(Empirikos.PosteriorSecondMoment(StandardNormalSample(1.0), 0.7))
-@test Empirikos.compute_target(Empirikos.QuadgkQuadrature(), second_moment_num, prior) ≈ second_moment_num(prior)
+@test Empirikos.by_quadrature(second_moment_num, prior) ≈ second_moment_num(prior)
 
 # Same, for a prior without a conjugate computation
 truncated_prior = truncated(Normal(0.5, 1.2), -1, 2)
 @test second_moment_num(truncated_prior) ≈
     quadgk(μ -> (μ - 0.7)^2 * pdf(Normal(μ, 1), 1.0) * pdf(truncated_prior, μ), -1, 2)[1]
 
-_f_num_postmean_gaussian_quad(μ) = Empirikos.compute_target(Empirikos.QuadgkQuadrature(), numerator(postmean_target), Normal(μ))
+_f_num_postmean_gaussian_quad(μ) = Empirikos.by_quadrature(numerator(postmean_target), Normal(μ))
 @test ForwardDiff.derivative(_f_num_postmean_gaussian_quad, 0.0) ≈ FiniteDifferences.central_fdm(5,1)(_f_num_postmean_gaussian_quad, 0.0)
 @test ForwardDiff.derivative(_f_num_postmean_gaussian_quad, -2.0) ≈ FiniteDifferences.central_fdm(5,1)(_f_num_postmean_gaussian_quad, -2.0)
 
@@ -83,9 +79,9 @@ Z = NormalSample(0.8, 1.0)
     
 sym_prior = MixtureModel([Normal(1.0, 0.5), Normal(-1.0, 0.5)], [0.5, 0.5])
     
-expected = Empirikos.compute_target(Empirikos.Conjugate(), PosteriorMean(Z), Z, sym_prior)
+expected = PosteriorMean(Z)(sym_prior)
     
-computed = Empirikos.compute_target(Empirikos.Conjugate(), Empirikos.SymmetrizedPosteriorMean(Z), Z, prior)
+computed = Empirikos.SymmetrizedPosteriorMean(Z)(prior)
     
 posterior_mean1 = (1.0/(0.5^2) + 0.8/(1.0^2)) / (1/(0.5^2) + 1/(1.0^2))  
 
@@ -110,8 +106,8 @@ Z = NormalSample(2.0, 1.0)
     
 theoretical = (0.0/1.0 + 2.0/1.0) / (1/1.0 + 1/1.0)
 
-computed = Empirikos.compute_target(Empirikos.Conjugate(), Empirikos.SymmetrizedPosteriorMean(Z), Z, prior)
-expected = Empirikos.compute_target(Empirikos.Conjugate(), PosteriorMean(Z), Z, prior)
+computed = Empirikos.SymmetrizedPosteriorMean(Z)(prior)
+expected = PosteriorMean(Z)(prior)
     
 @test isapprox(theoretical, computed, atol=1e-6)
 @test isapprox(expected, computed, atol=1e-6)
@@ -179,12 +175,12 @@ end
     prior = Normal(1, 2)
     Zp = NormalSample(4.0, 1)
     tp = Empirikos.SignAgreementProbability(Zp)
-    @test numerator(tp)(prior) ==
+    @test numerator(tp)(prior) ≈
           numerator(Empirikos.PosteriorProbability(Zp, Interval{:open,:open}(0.0, Inf)))(prior)
 
     Zn = NormalSample(-4.0, 1)
     tn = Empirikos.SignAgreementProbability(Zn)
-    @test numerator(tn)(prior) ==
+    @test numerator(tn)(prior) ≈
           numerator(Empirikos.PosteriorProbability(Zn, Interval{:open,:open}(-Inf, 0.0)))(prior)
 
     #test for Normal prior (Normal sample)

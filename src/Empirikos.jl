@@ -37,6 +37,7 @@ using StatsDiscretizations
 
 include("utils.jl")
 include("ebayes_samples.jl")
+include("numerical_posterior.jl")
 include("compound.jl")
 include("ebayes_methods.jl")
 include("ebayes_targets.jl")

@@ -15,13 +15,6 @@ Base.rand(rng::Random.AbstractRNG, d::ContinuousDirac) = d.value
 
 const GDirac{T} = Union{ContinuousDirac{T}, Dirac{T}}
 
-function default_target_computation(::BasicPosteriorTarget,
-    ::EBayesSample,
-    ::Dirac
-)
-    Conjugate()
-end
-
 function marginalize(Z::EBayesSample, G::GDirac)
     likelihood_distribution(Z, G.value)
 end
@@ -35,26 +28,14 @@ const BivariateContinuousDirac{T} = Distributions.ProductDistribution{1,0, Tuple
 const BivariateGDirac{T} = Union{BivariateDirac{T},  BivariateContinuousDirac{T}}
 
 
-function default_target_computation(::BasicPosteriorTarget,
-    ::EBayesSample,
-    ::BivariateGDirac
-)
-    Conjugate()
-end
+# For a pair of parameters, targets are functions of the vector of both.
+expectation(h, G::BivariateGDirac) = h([d.value for d in G.dists])
 
 #function posterior(::EBayesSample, G::BivariateGDirac)
 #    G
 #end
 
 
-
-function default_target_computation(
-    ::BasicPosteriorTarget,
-    ::EBayesSample,
-    ::DiscreteNonParametric
-)
-    Conjugate()
-end
 
 
 
@@ -73,15 +54,6 @@ function posterior(Z::EBayesSample, prior::DiscreteNonParametric)
     log_normalizer = logsumexp(log_posterior_πs)
     posterior_πs = exp.(log_posterior_πs .- log_normalizer)
     DiscreteNonParametric(support(prior), posterior_πs)
-end
-
-function default_target_computation(
-    ::BasicPosteriorTarget,
-    ::EBayesSample,
-    ::MixtureModel
-)
-    #TODO NOT always true.
-    Conjugate()
 end
 
 
