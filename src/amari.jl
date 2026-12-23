@@ -83,11 +83,15 @@ abstract type DeltaTuner end
 
 abstract type BiasVarAggregate <: DeltaTuner end
 
+# The solution at the current δ: the modulus ω(δ), its derivative, and the two least favorable priors.
+function modulus_solution(modulus_model::AbstractModulusModel)
+    (; model, g1, g2, bound_delta) = modulus_model
+    (δ = get_δ(modulus_model), ω_δ = objective_value(model), ω_δ_prime = -JuMP.dual(bound_delta),
+        g1 = g1(), g2 = g2())
+end
+
 function get_bias_var(modulus_model::AbstractModulusModel)
-    (; model) = modulus_model
-    δ = get_δ(modulus_model)
-    ω_δ = objective_value(model)
-    ω_δ_prime = -JuMP.dual(modulus_model.bound_delta)
+    (; δ, ω_δ, ω_δ_prime) = modulus_solution(modulus_model)
     max_bias = (ω_δ - δ*ω_δ_prime)/2
     unit_var_proxy = ω_δ_prime^2
     max_bias, unit_var_proxy
@@ -143,6 +147,10 @@ Here `flocalization` is a  pilot [`Empirikos.FLocalization`](@ref), `convexclass
 a [`Empirikos.ConvexPriorClass`](@ref), `solver` is a JuMP.jl compatible solver.
 `plugin_G` is a [`Empirikos.EBayesMethod`](@ref) used as an initial estimate of the marginal
 distribution of the i.i.d. samples ``Z``.
+
+With `solver = Hypatia.Optimizer`, a faster formulation of the same optimization problems is used
+when the F-localization consists of linear constraints. To use the general formulation instead,
+pass `solver = () -> Hypatia.Optimizer()`.
 
 ## References
 
@@ -234,8 +242,11 @@ function modulus_cholesky_factor(convexclass::AbstractMixturePriorClass, plugin_
 end
 
 
-function initialize_modulus_model(method::AMARI, ::Type{ModulusModelWithoutF}, target::Empirikos.LinearEBayesTarget, δ)
+# Package extensions add faster methods of `initialize_modulus_model(..., optimizer)` for specific solvers.
+initialize_modulus_model(method::AMARI, M::Type{ModulusModelWithoutF}, target::Empirikos.LinearEBayesTarget, δ) =
+    initialize_modulus_model(method, M, target, δ, with_defaults(method.solver).optimizer_constructor)
 
+function initialize_modulus_model(method::AMARI, ::Type{ModulusModelWithoutF}, target::Empirikos.LinearEBayesTarget, δ, optimizer)
 
     (; flocalization, convexclass, discretizer, plugin_G, solver, representative_eb_samples) = method
 
@@ -371,18 +382,13 @@ function (Q::QDonoho)(Z::EBayesSample)
 end
 
 
-function SteinMinimaxEstimator(modulus_model::ModulusModelWithoutF)
-    (; model, method, target, discretizer, representative_eb_samples)  = modulus_model
+function SteinMinimaxEstimator(modulus_model::AbstractModulusModel)
+    (; method, target, discretizer, representative_eb_samples)  = modulus_model
     (; convexclass, plugin_G) = method
 
     discretizer == method.discretizer || throw("Internal discretizer modified.")
 
-    δ = get_δ(modulus_model)
-    ω_δ = objective_value(model)
-    ω_δ_prime = -JuMP.dual(modulus_model.bound_delta)
-
-    g1 = modulus_model.g1()
-    g2 = modulus_model.g2()
+    (; δ, ω_δ, ω_δ_prime, g1, g2) = modulus_solution(modulus_model)
 
     L1 = target(g1)
     L2 = target(g2)
@@ -423,16 +429,11 @@ function SteinMinimaxEstimator(modulus_model::ModulusModelWithoutF)
 end
 
 function SteinMinimaxEstimator(modulus_model::ModulusModelWithF)
-    (; model, method, target, estimated_marginal_density) = modulus_model
+    (; method, target, estimated_marginal_density) = modulus_model
     (; convexclass, representative_eb_samples) = method
     Z = first(representative_eb_samples.vec)
    
-    δ = get_δ(modulus_model)
-    ω_δ = objective_value(model)
-    ω_δ_prime = -JuMP.dual(modulus_model.bound_delta)
-
-    g1 = modulus_model.g1()
-    g2 = modulus_model.g2()
+    (; δ, ω_δ, ω_δ_prime, g1, g2) = modulus_solution(modulus_model)
 
     L1 = target(g1)
     L2 = target(g2)

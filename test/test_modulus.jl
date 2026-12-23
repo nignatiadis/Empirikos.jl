@@ -56,7 +56,8 @@ _init_without_F = Empirikos.initialize_method(amari_withoutF, target, Zs)
 Empirikos.set_δ!(_init_without_F.modulus_model,  0.01);
 
 
-@test JuMP.dual(_init_with_F.modulus_model.bound_delta) ≈ JuMP.dual(_init_without_F.modulus_model.bound_delta) rtol=0.0001
+@test Empirikos.modulus_solution(_init_with_F.modulus_model).ω_δ_prime ≈
+    Empirikos.modulus_solution(_init_without_F.modulus_model).ω_δ_prime rtol=0.0001
 
 
 Random.seed!(1)

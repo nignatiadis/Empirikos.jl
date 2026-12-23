@@ -10,6 +10,7 @@ using Random: Xoshiro
 import MathOptInterface
 
 include("mixture_geomean_cone.jl")
+include("polyhedral_cone.jl")
 
 # With Hypatia's default `prox_bound = 0.99`, iterates can get so far from the central path that
 # the solver cannot recover and stops early.
@@ -55,5 +56,7 @@ function Empirikos._fit(npmle::NPMLE, Zs, ::Type{<:Hypatia.Optimizer})
     Empirikos.check_moi_optimal(model)
     Empirikos.FittedConvexMinimumDistance(convexclass(dual(g)), npmle, model)
 end
+
+include("amari.jl")
 
 end
