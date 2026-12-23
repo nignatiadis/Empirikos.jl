@@ -33,7 +33,7 @@ Splines2 = "5a560754-308a-11ea-3701-ef72685e98d6"
 EmpirikosSplines2Ext = "Splines2"
 
 [compat]
-CSV = "0.8, 0.9, 0.10"
+CSV = "0.10, 1"
 DataStructures = "0.17,0.18"
 Distributions = "0.25.129"
 JuMP = "^1"
