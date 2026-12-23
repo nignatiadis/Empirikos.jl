@@ -26,10 +26,45 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
-<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="../site_libs/quarto-nav/headroom.min.js"></script>
 <script src="../site_libs/clipboard/clipboard.min.js"></script>
 <script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
@@ -79,9 +114,6 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
-<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
-
-<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -400,8 +432,20 @@ window.Quarto = {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of Contents</h2>
+   
+  <ul>
+  <li><a href="#flocalization" id="toc-flocalization" class="nav-link active" data-scroll-target="#flocalization"><code>FLocalization</code></a></li>
+  <li><a href="#fittedflocalization" id="toc-fittedflocalization" class="nav-link" data-scroll-target="#fittedflocalization"><code>FittedFLocalization</code></a></li>
+  <li><a href="#dvoretzkykieferwolfowitz" id="toc-dvoretzkykieferwolfowitz" class="nav-link" data-scroll-target="#dvoretzkykieferwolfowitz"><code>DvoretzkyKieferWolfowitz</code></a></li>
+  <li><a href="#chisquaredflocalization" id="toc-chisquaredflocalization" class="nav-link" data-scroll-target="#chisquaredflocalization"><code>ChiSquaredFLocalization</code></a></li>
+  <li><a href="#infinitynormdensityband" id="toc-infinitynormdensityband" class="nav-link" data-scroll-target="#infinitynormdensityband"><code>InfinityNormDensityBand</code></a></li>
+  <li><a href="#flattopkernel" id="toc-flattopkernel" class="nav-link" data-scroll-target="#flattopkernel"><code>FlatTopKernel</code></a></li>
+  <li><a href="#sinckernel" id="toc-sinckernel" class="nav-link" data-scroll-target="#sinckernel"><code>SincKernel</code></a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://git@github.com:nignatiadis/Empirikos.jl/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -426,115 +470,148 @@ window.Quarto = {
 </header>
 
 
-<div class="markdown"><h2 class="anchored">`FLocalization`</h2>
-<p>:::{.callout appearance="minimal"}</p>
-
+<section id="flocalization" class="level2">
+<h2 class="anchored" data-anchor-id="flocalization"><code>FLocalization</code></h2>
+<div class="callout callout-style-simple callout-none no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
 <p>Abstract type representing F-Localizations.</p>
-
-
-
-<p>:::</p>
-
 </div>
-<div class="markdown"><h2 class="anchored">`FittedFLocalization`</h2>
-<p>:::{.callout appearance="minimal"}</p>
-
-<p>Abstract type representing a fitted F-Localization    (i.e., wherein the F-localization has already been determined by data).</p>
-
-
-
-<p>:::</p>
-
 </div>
-<div class="markdown"><h2 class="anchored">`DvoretzkyKieferWolfowitz`</h2>
-<p>:::{.callout appearance="minimal"}</p>
-
-<pre><code class="language-julia">DvoretzkyKieferWolfowitz(;α = 0.05, max_constraints = 1000) &lt;: FLocalization</code></pre>
-<p>The Dvoretzky-Kiefer-Wolfowitz band (based on the Kolmogorov-Smirnov distance) at confidence level <code>1-α</code> that bounds the distance of the true distribution function to the ECDF $\widehat{F}_n$ based on $n$ samples. The constant of the band is the sharp constant derived by Massart:</p>
-$F \text{ distribution}:  \sup_{t \in \mathbb R}\lvert F(t) - \widehat{F}_n(t) \rvert  \leq  \sqrt{\log(2/\alpha)/(2n)}$
+</div>
+</section>
+<section id="fittedflocalization" class="level2">
+<h2 class="anchored" data-anchor-id="fittedflocalization"><code>FittedFLocalization</code></h2>
+<div class="callout callout-style-simple callout-none no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<p>Abstract type representing a fitted F-Localization (i.e., wherein the F-localization has already been determined by data).</p>
+</div>
+</div>
+</div>
+</section>
+<section id="dvoretzkykieferwolfowitz" class="level2">
+<h2 class="anchored" data-anchor-id="dvoretzkykieferwolfowitz"><code>DvoretzkyKieferWolfowitz</code></h2>
+<div class="callout callout-style-simple callout-none no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">DvoretzkyKieferWolfowitz</span>(;α <span class="op">=</span> <span class="fl">0.05</span>, max_constraints <span class="op">=</span> <span class="fl">1000</span>) <span class="op">&lt;:</span><span class="dt"> FLocalization</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The Dvoretzky-Kiefer-Wolfowitz band (based on the Kolmogorov-Smirnov distance) at confidence level <code>1-α</code> that bounds the distance of the true distribution function to the ECDF <span class="math inline">\(\widehat{F}_n\)</span> based on <span class="math inline">\(n\)</span> samples. The constant of the band is the sharp constant derived by Massart:</p>
+<p><span class="math display">\[
+F \text{ distribution}:  \sup_{t \in \mathbb R}\lvert F(t) - \widehat{F}_n(t) \rvert  \leq  \sqrt{\log(2/\alpha)/(2n)}
+\]</span></p>
 <p>The supremum above is enforced discretely on at most <code>max_constraints</code> number of points.</p>
-
-
-
-<p>:::</p>
-
 </div>
-<div class="markdown"><h2 class="anchored">`ChiSquaredFLocalization`</h2>
-<p>:::{.callout appearance="minimal"}</p>
-
-<pre><code class="language-julia">ChiSquaredFLocalization(α) &lt;: FLocalization</code></pre>
-<p>The $\chi^2$ F-localization at confidence level $1-\alpha$ for a discrete random variable taking values in $\{0,\dotsc, N\}$. It is equal to:</p>
-$f: \sum_{x=0}^N \frac{(n \hat{f}_n(x) - n f(x))^2}{n f(x)} \leq \chi^2_{N,1-\alpha},$
-<p>where $\chi^2_{N,1-\alpha}$ is the $1-\alpha$ quantile of the Chi-squared distribution with $N$ degrees of freedom, $n$ is the sample size, $\hat{f}_n(x)$ is the proportion of samples equal to $x$ and $f(x)$ is then population pmf.</p>
-
-
-
-<p>:::</p>
-
 </div>
-<div class="markdown"><h2 class="anchored">`InfinityNormDensityBand`</h2>
-<p>:::{.callout appearance="minimal"}</p>
-
-<pre><code class="language-julia">InfinityNormDensityBand(;a_min,
-                         a_max,
-                         kernel  =  Empirikos.FlatTopKernel(),
-                         bootstrap = :Multinomial,
-                         nboot = 1000,
-                         α = 0.05,
-                         rng = Random.MersenneTwister(1)
-                    )  &lt;: FLocalization</code></pre>
+</div>
+</section>
+<section id="chisquaredflocalization" class="level2">
+<h2 class="anchored" data-anchor-id="chisquaredflocalization"><code>ChiSquaredFLocalization</code></h2>
+<div class="callout callout-style-simple callout-none no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ChiSquaredFLocalization</span>(α) <span class="op">&lt;:</span><span class="dt"> FLocalization</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The <span class="math inline">\(\chi^2\)</span> F-localization at confidence level <span class="math inline">\(1-\alpha\)</span> for a discrete random variable taking values in <span class="math inline">\(\{0,\dotsc, N\}\)</span>. It is equal to:</p>
+<p><span class="math display">\[
+f: \sum_{x=0}^N \frac{(n \hat{f}_n(x) - n f(x))^2}{n f(x)} \leq \chi^2_{N,1-\alpha},
+\]</span></p>
+<p>where <span class="math inline">\(\chi^2_{N,1-\alpha}\)</span> is the <span class="math inline">\(1-\alpha\)</span> quantile of the Chi-squared distribution with <span class="math inline">\(N\)</span> degrees of freedom, <span class="math inline">\(n\)</span> is the sample size, <span class="math inline">\(\hat{f}_n(x)\)</span> is the proportion of samples equal to <span class="math inline">\(x\)</span> and <span class="math inline">\(f(x)\)</span> is then population pmf.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="infinitynormdensityband" class="level2">
+<h2 class="anchored" data-anchor-id="infinitynormdensityband"><code>InfinityNormDensityBand</code></h2>
+<div class="callout callout-style-simple callout-none no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">InfinityNormDensityBand</span>(;a_min,</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>                         a_max,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>                         kernel  <span class="op">=</span>  Empirikos.<span class="fu">FlatTopKernel</span>(),</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>                         bootstrap <span class="op">=</span> <span class="op">:</span>Multinomial,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>                         nboot <span class="op">=</span> <span class="fl">1000</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>                         α <span class="op">=</span> <span class="fl">0.05</span>,</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>                         rng <span class="op">=</span> <span class="bu">Random</span>.<span class="fu">MersenneTwister</span>(<span class="fl">1</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>                    )  <span class="op">&lt;:</span><span class="dt"> FLocalization</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>This struct contains hyperparameters that will be used for constructing a neighborhood of the marginal density. The steps of the method (and corresponding hyperparameter meanings) are as follows</p>
 <ul>
-<li><p>First a kernel density estimate $\bar{f}$ with <code>kernel</code> is fit to the data.</p>
-</li>
-<li><p>Second, a <code>bootstrap</code> (options: <code>:Multinomial</code> or <code>Poisson</code>) with <code>nboot</code> bootstrap replicates will be used to estimate $c_n$, such that:</p>
-</li>
+<li>First a kernel density estimate <span class="math inline">\(\bar{f}\)</span> with <code>kernel</code> is fit to the data.</li>
+<li>Second, a <code>bootstrap</code> (options: <code>:Multinomial</code> or <code>Poisson</code>) with <code>nboot</code> bootstrap replicates will be used to estimate <span class="math inline">\(c_n\)</span>, such that:</li>
 </ul>
-$\liminf_{n \to \infty}\mathbb{P}\left[\sup_{x \in [a_{\text{min}} , a_{\text{max}}]} | \bar{f}(x) - f(x)| \leq c_ n\right] \geq 1-\alpha$
+<p><span class="math display">\[
+\liminf_{n \to \infty}\mathbb{P}\left[\sup_{x \in [a_{\text{min}} , a_{\text{max}}]} | \bar{f}(x) - f(x)| \leq c_ n\right] \geq 1-\alpha
+\]</span></p>
 <p>Note that the bound is valid from <code>a_min</code> to <code>a_max</code>. <code>α</code> is the nominal level and finally <code>rng</code> sets the seed for the bootstrap samples.</p>
-
-
-
-<p>:::</p>
-
+</div>
+</div>
 </div>
 <p>This F-Localization currently only works for homoskedastic Normal samples with common noise variance <span class="math inline">\(\sigma^2\)</span>. By default the above uses the following kernel, with bandwidth <span class="math inline">\(h = \sigma/\sqrt{\log(n)}\)</span>, where <span class="math inline">\(n\)</span> is the sample size:</p>
-<div class="markdown"><h2 class="anchored">`FlatTopKernel`</h2>
-<p>:::{.callout appearance="minimal"}</p>
-
-<pre><code class="language-julia">FlatTopKernel(h) &lt; InfiniteOrderKernel</code></pre>
+</section>
+<section id="flattopkernel" class="level2">
+<h2 class="anchored" data-anchor-id="flattopkernel"><code>FlatTopKernel</code></h2>
+<div class="callout callout-style-simple callout-none no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">FlatTopKernel</span>(h) <span class="op">&lt;</span> InfiniteOrderKernel</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Implements the <code>FlatTopKernel</code> with bandwidth <code>h</code> to be used for kernel density estimation through the <code>KernelDensity.jl</code> package. The flat-top kernel is defined as follows:</p>
-$K(x) = \frac{\sin^2(1.1x/2)-\sin^2(x/2)}{\pi x^2/ 20}.$
+<p><span class="math display">\[
+K(x) = \frac{\sin^2(1.1x/2)-\sin^2(x/2)}{\pi x^2/ 20}.
+\]</span></p>
 <p>Its use case is similar to the <a href="#SincKernel"><code>SincKernel</code></a>, however it has the advantage of being integrable (in the Lebesgue sense) and having bounded total variation. Its Fourier transform is the following:</p>
-$K^*(t) = \begin{cases}
- 1, &amp; \text{ if } t|\leq 1 \\
- 0, &amp;\text{ if } |t| \geq 1.1 \\
- 11-10|t|,&amp; \text{ if } |t| \in [1,1.1]
- \end{cases}$
-<pre><code class="language-jldoctest">julia&gt; Empirikos.FlatTopKernel(0.1)
+<p><span class="math display">\[
+K^*(t) = \begin{cases}
+1, &amp; \text{ if } t|\leq 1 \\
+0, &amp;\text{ if } |t| \geq 1.1 \\
+11-10|t|,&amp; \text{ if } |t| \in [1,1.1]
+\end{cases}
+\]</span></p>
+<pre class="jldoctest"><code>julia&gt; Empirikos.FlatTopKernel(0.1)
 FlatTopKernel | bandwidth = 0.1</code></pre>
-
-
-
-<p>:::</p>
-
 </div>
-<div class="markdown"><h2 class="anchored">`SincKernel`</h2>
-<p>:::{.callout appearance="minimal"}</p>
-
-<pre><code class="language-julia">SincKernel(h) &lt;: InfiniteOrderKernel</code></pre>
+</div>
+</div>
+</section>
+<section id="sinckernel" class="level2">
+<h2 class="anchored" data-anchor-id="sinckernel"><code>SincKernel</code></h2>
+<div class="callout callout-style-simple callout-none no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">SincKernel</span>(h) <span class="op">&lt;:</span><span class="dt"> InfiniteOrderKernel</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Implements the <code>SincKernel</code> with bandwidth <code>h</code> to be used for kernel density estimation through the <code>KernelDensity.jl</code> package. The sinc kernel is defined as follows:</p>
-$K_{\text{sinc}}(x) = \frac{\sin(x)}{\pi x}$
+<p><span class="math display">\[
+K_{\text{sinc}}(x) = \frac{\sin(x)}{\pi x}
+\]</span></p>
 <p>It is not typically used for kernel density estimation, because this kernel is not a density itself. However, it is particularly well suited to deconvolution problems and estimation of very smooth densities because its Fourier transform is the following:</p>
-$K^*_{\text{sinc}}(t) = \mathbf 1( t \in [-1,1])$
-
-
-
-<p>:::</p>
-
+<p><span class="math display">\[
+K^*_{\text{sinc}}(t) = \mathbf 1( t \in [-1,1])
+\]</span></p>
+</div>
+</div>
 </div>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1078,4 +1155,4 @@ $K^*_{\text{sinc}}(t) = \mathbf 1( t \in [-1,1])$
 
 
 
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions"><ul><li><a href="https://git@github.com:nignatiadis/Empirikos.jl/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://git@github.com:nignatiadis/Empirikos.jl/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>

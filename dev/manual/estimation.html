@@ -64,7 +64,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </style>
 
 
-<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="../site_libs/quarto-nav/headroom.min.js"></script>
 <script src="../site_libs/clipboard/clipboard.min.js"></script>
 <script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
@@ -114,9 +114,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "Search"
   }
 }</script>
-<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
-
-<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -440,11 +437,16 @@ window.Quarto = {
     <h2 id="toc-title">Table of Contents</h2>
    
   <ul>
-  <li><a href="#nonparametric-estimation" id="toc-nonparametric-estimation" class="nav-link active" data-scroll-target="#nonparametric-estimation">Nonparametric estimation</a>
+  <li><a href="#ebayesmethod" id="toc-ebayesmethod" class="nav-link active" data-scroll-target="#ebayesmethod"><code>EBayesMethod</code></a></li>
+  <li><a href="#nonparametric-estimation" id="toc-nonparametric-estimation" class="nav-link" data-scroll-target="#nonparametric-estimation">Nonparametric estimation</a>
   <ul class="collapse">
   <li><a href="#nonparametric-maximum-likelihood-estimation-npmle" id="toc-nonparametric-maximum-likelihood-estimation-npmle" class="nav-link" data-scroll-target="#nonparametric-maximum-likelihood-estimation-npmle">Nonparametric Maximum Likelihood estimation (NPMLE)</a></li>
+  </ul></li>
+  <li><a href="#npmle" id="toc-npmle" class="nav-link" data-scroll-target="#npmle"><code>NPMLE</code></a>
+  <ul class="collapse">
   <li><a href="#other-available-nonparametric-methods" id="toc-other-available-nonparametric-methods" class="nav-link" data-scroll-target="#other-available-nonparametric-methods">Other available nonparametric methods</a></li>
   </ul></li>
+  <li><a href="#kolmogorovsmirnovminimumdistance" id="toc-kolmogorovsmirnovminimumdistance" class="nav-link" data-scroll-target="#kolmogorovsmirnovminimumdistance"><code>KolmogorovSmirnovMinimumDistance</code></a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://git@github.com:nignatiadis/Empirikos.jl/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -471,67 +473,80 @@ window.Quarto = {
 </header>
 
 
-<div class="markdown"><h2 class="anchored">`EBayesMethod`</h2>
-<p>:::{.callout appearance="minimal"}</p>
-
-<p>Abstract type representing empirical Bayes estimation methods.</p>
-
-
-
-<p>:::</p>
-
+<section id="ebayesmethod" class="level2">
+<h2 class="anchored" data-anchor-id="ebayesmethod"><code>EBayesMethod</code></h2>
+<div class="callout callout-style-simple callout-none no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
 </div>
+<div class="callout-body-container">
+<p>Abstract type representing empirical Bayes estimation methods.</p>
+</div>
+</div>
+</div>
+</section>
 <section id="nonparametric-estimation" class="level2">
 <h2 class="anchored" data-anchor-id="nonparametric-estimation">Nonparametric estimation</h2>
 <p>The typical call for estimating the prior <span class="math inline">\(G\)</span> based on empirical Bayes samples <code>Zs</code> is the following,</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>StatsBase.<span class="fu">fit</span>(method, Zs)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Above, <code>method</code> is a type that specifies both the assumptions made on <span class="math inline">\(G\)</span> (say, the convex prior class <span class="math inline">\(\mathcal{G}\)</span> in which <span class="math inline">\(G\)</span> lies), as well as details concerning the computation (typically a <a href="https://jump.dev/JuMP.jl/v0.21.6/installation/#Supported-solvers">JuMP.jl</a> compatible convex programming solver).</p>
 <section id="nonparametric-maximum-likelihood-estimation-npmle" class="level3">
-<h3 class="anchored">Nonparametric Maximum Likelihood estimation (NPMLE)</h3>
+<h3 class="anchored" data-anchor-id="nonparametric-maximum-likelihood-estimation-npmle">Nonparametric Maximum Likelihood estimation (NPMLE)</h3>
 <p>For example, let us consider the nonparametric maximum likelihood estimator:</p>
-<div class="markdown"><h2 class="anchored" data-anchor-id="nonparametric-maximum-likelihood-estimation-npmle">`NPMLE`</h2>
-<p>:::{.callout appearance="minimal"}</p>
-
-<pre><code class="language-julia">NPMLE(convexclass, solver) &lt;: Empirikos.EBayesMethod</code></pre>
-<p>Given $n$ independent samples $Z_i$ from the empirical Bayes problem with prior $G$ known to lie in the <code>convexclass</code> $\mathcal{G}$, estimate $G$ by Nonparametric Maximum Likelihood (NPMLE)</p>
-$\widehat{G}_n \in \operatorname{argmax}_{G \in \mathcal{G}}\left\{\sum_{i=1}^n \log( f_{i,G}(Z_i)) \right\},$
-<p>where $f_{i,G}(z) = \int p_i(z \mid \mu) dG(\mu)$ is the marginal density of the $i$-th sample. The optimization is conducted by a JuMP compatible <code>solver</code>.</p>
-
-
-
-<p>:::</p>
-
+</section>
+</section>
+<section id="npmle" class="level2">
+<h2 class="anchored" data-anchor-id="npmle"><code>NPMLE</code></h2>
+<div class="callout callout-style-simple callout-none no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">NPMLE</span>(convexclass, solver) <span class="op">&lt;:</span><span class="dt"> Empirikos.EBayesMethod</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Given <span class="math inline">\(n\)</span> independent samples <span class="math inline">\(Z_i\)</span> from the empirical Bayes problem with prior <span class="math inline">\(G\)</span> known to lie in the <code>convexclass</code> <span class="math inline">\(\mathcal{G}\)</span>, estimate <span class="math inline">\(G\)</span> by Nonparametric Maximum Likelihood (NPMLE)</p>
+<p><span class="math display">\[
+\widehat{G}_n \in \operatorname{argmax}_{G \in \mathcal{G}}\left\{\sum_{i=1}^n \log( f_{i,G}(Z_i)) \right\},
+\]</span></p>
+<p>where <span class="math inline">\(f_{i,G}(z) = \int p_i(z \mid \mu) dG(\mu)\)</span> is the marginal density of the <span class="math inline">\(i\)</span>-th sample. The optimization is conducted by a JuMP compatible <code>solver</code>.</p>
+</div>
+</div>
 </div>
 <p>Suppose we have Poisson samples <code>Zs</code>, each with a different mean <span class="math inline">\(\mu_i\)</span> drawn from <span class="math inline">\(G=U[1,5]\)</span>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">Distributions</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="fl">1000</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>μs <span class="op">=</span> <span class="fu">rand</span>(<span class="fu">Uniform</span>(<span class="fl">1</span>,<span class="fl">5</span>), n)</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>Zs <span class="op">=</span> <span class="fu">PoissonSample</span>.(<span class="fu">rand</span>.(<span class="fu">Poisson</span>.(μs)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">Distributions</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="fl">1000</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>μs <span class="op">=</span> <span class="fu">rand</span>(<span class="fu">Uniform</span>(<span class="fl">1</span>,<span class="fl">5</span>), n)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>Zs <span class="op">=</span> <span class="fu">PoissonSample</span>.(<span class="fu">rand</span>.(<span class="fu">Poisson</span>.(μs)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>We can then estimate <span class="math inline">\(G\)</span> as follows using Mosek:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">MosekTools</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>g_hat <span class="op">=</span> <span class="fu">fit</span>(<span class="fu">NPMLE</span>(<span class="fu">DiscretePriorClass</span>(), Mosek.Optimizer), Zs)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">MosekTools</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>g_hat <span class="op">=</span> <span class="fu">fit</span>(<span class="fu">NPMLE</span>(<span class="fu">DiscretePriorClass</span>(), Mosek.Optimizer), Zs)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Or we can use the open-source <a href="https://github.com/chriscoey/Hypatia.jl">Hypatia.jl</a> solver:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">Hypatia</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>g_hat <span class="op">=</span> <span class="fu">fit</span>(<span class="fu">NPMLE</span>(<span class="fu">DiscretePriorClass</span>(), Hypatia.Optimizer), Zs)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">Hypatia</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>g_hat <span class="op">=</span> <span class="fu">fit</span>(<span class="fu">NPMLE</span>(<span class="fu">DiscretePriorClass</span>(), Hypatia.Optimizer), Zs)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <section id="other-available-nonparametric-methods" class="level3">
-<h3 class="anchored">Other available nonparametric methods</h3>
-<div class="markdown"><h2 class="anchored" data-anchor-id="other-available-nonparametric-methods">`KolmogorovSmirnovMinimumDistance`</h2>
-<p>:::{.callout appearance="minimal"}</p>
-
-<pre><code class="language-julia">KolmogorovSmirnovMinimumDistance(convexclass, solver) &lt;: Empirikos.EBayesMethod</code></pre>
-<p>Given $n$ i.i.d. samples from the empirical Bayes problem with prior $G$ known to lie in the <code>convexclass</code> $\mathcal{G}$ , estimate $G$ as follows:</p>
-$\widehat{G}_n \in \operatorname{argmin}_{G \in \mathcal{G}}\{\sup_{t \in \mathbb R}\lvert F_G(t) - \widehat{F}_n(t)\rvert\},$
-<p>where $\widehat{F}_n$ is the ECDF of the samples. The optimization is conducted by a JuMP compatible <code>solver</code>.</p>
-
-
-
-<p>:::</p>
-
+<h3 class="anchored" data-anchor-id="other-available-nonparametric-methods">Other available nonparametric methods</h3>
+</section>
+</section>
+<section id="kolmogorovsmirnovminimumdistance" class="level2">
+<h2 class="anchored" data-anchor-id="kolmogorovsmirnovminimumdistance"><code>KolmogorovSmirnovMinimumDistance</code></h2>
+<div class="callout callout-style-simple callout-none no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">KolmogorovSmirnovMinimumDistance</span>(convexclass, solver) <span class="op">&lt;:</span><span class="dt"> Empirikos.EBayesMethod</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Given <span class="math inline">\(n\)</span> i.i.d. samples from the empirical Bayes problem with prior <span class="math inline">\(G\)</span> known to lie in the <code>convexclass</code> <span class="math inline">\(\mathcal{G}\)</span> , estimate <span class="math inline">\(G\)</span> as follows:</p>
+<p><span class="math display">\[
+\widehat{G}_n \in \operatorname{argmin}_{G \in \mathcal{G}}\{\sup_{t \in \mathbb R}\lvert F_G(t) - \widehat{F}_n(t)\rvert\},
+\]</span></p>
+<p>where <span class="math inline">\(\widehat{F}_n\)</span> is the ECDF of the samples. The optimization is conducted by a JuMP compatible <code>solver</code>.</p>
+</div>
+</div>
 </div>
 
 
-</section>
 </section>
 
 </main> <!-- /main -->
