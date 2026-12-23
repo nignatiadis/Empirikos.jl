@@ -16,7 +16,7 @@ using Empirikos
 ```{julia}
 #| echo: false
 #| output: asis
-DocumenterQuarto.doc(Empirikos, :FLocalizationInterval)
+print(DocumenterQuarto.doc(Empirikos, :FLocalizationInterval))
 ```
 
 ## AMARI intervals
@@ -25,14 +25,18 @@ DocumenterQuarto.doc(Empirikos, :FLocalizationInterval)
 ```{julia}
 #| echo: false
 #| output: asis
-DocumenterQuarto.doc(Empirikos, :AMARI)
+print(DocumenterQuarto.doc(Empirikos, :AMARI))
 ```
 
 ## Interface
 
+## `confint`
+
+::: {.callout appearance="minimal"}
 ```{julia}
 #| echo: false
 #| output: asis
-DocumenterQuarto.doc(Empirikos, :confint)
+print(DocumenterQuarto.process(@doc confint(::AMARI, ::Empirikos.AbstractPosteriorTarget, ::Any)))
 ```
+:::
 

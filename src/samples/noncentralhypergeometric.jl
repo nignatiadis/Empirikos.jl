@@ -1,11 +1,12 @@
 """
     NonCentralHypergeometricSample
 
-Empirical Bayes sample type used to represent a 2×2 contigency table drawn from
+Empirical Bayes sample type used to represent a 2×2 contingency table drawn from
 Fisher's noncentral hypergeometric distribution conditionally on table margins.
 The goal is to conduct inference for the log odds ratio θ.
 
-More concretely, suppose we observe the following contigency table.
+More concretely, suppose we observe the following contingency table.
+
 |         | Outcome 1 | Outcome 2 |         |
 |:-------:|:---------:|:---------:|:-------:|
 |Stratum 1| Z₁        | X₁        | n₁      |

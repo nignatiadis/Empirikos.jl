@@ -1,3 +1,18 @@
+"""
+    BivariateBinomialSample(Z1::BinomialSample, Z2::BinomialSample)
+
+A pair of independent Binomial samples, each with its own success probability:
+
+```math
+Z_1 \\sim \\text{Binomial}(n_1, p_1),\\;\\; Z_2 \\sim \\text{Binomial}(n_2, p_2).
+```
+
+``(p_1, p_2)`` is assumed unknown. The type above is used when the pair ``(Z_1, Z_2)`` is to be used for estimation or inference of ``(p_1, p_2)``.
+
+```julia
+BivariateBinomialSample(BinomialSample(2, 10), BinomialSample(5, 10))
+```
+"""
 struct BivariateBinomialSample{T,S<:Integer} <: DiscreteEBayesSample{T}
     Z1::BinomialSample{T,S}
     Z2::BinomialSample{T,S}  #TODO: add checks that Z \in {0,...,n}

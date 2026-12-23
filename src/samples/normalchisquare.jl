@@ -6,7 +6,7 @@ This type represents a tuple ``(Z, S^2)`` consisting of the following two measur
 * `S²`, an independent unbiased measurement ``S^2`` of ``\\sigma^2`` whose law is the scaled ``\\chi^2`` distribution with `ν` (``\\nu \\geq 1``) degrees of freedom:
 
 ```math
-(Z, S) \\, \\sim \\, \\mathcal{N}(\\mu, \\sigma^2) \\otimes \\frac{\\sigma^2}{\\nu} \\chi^2_{\\nu}.
+(Z, S^2) \\, \\sim \\, \\mathcal{N}(\\mu, \\sigma^2) \\otimes \\frac{\\sigma^2}{\\nu} \\chi^2_{\\nu}.
 ```
 
 Here ``\\sigma^2 > 0`` and ``\\mu \\in \\mathbb R`` are assumed unknown.

@@ -3,6 +3,7 @@
 ```{julia}
 #| echo: false
 #| output: false
+using Distributions
 using DocumenterQuarto
 using Empirikos
 ```
@@ -16,7 +17,7 @@ The abstract type is
 ```{julia}
 #| echo: false
 #| output: asis
-DocumenterQuarto.doc(Empirikos, :EBayesSample)
+print(DocumenterQuarto.doc(Empirikos, :EBayesSample))
 ```
 
 ## Example: StandardNormalSample
@@ -26,7 +27,7 @@ We explain the interface in the most well-studied empirical Bayes setting, namel
 ```{julia}
 #| echo: false
 #| output: asis
-DocumenterQuarto.doc(Empirikos, :StandardNormalSample)
+print(DocumenterQuarto.doc(Empirikos, :StandardNormalSample))
 ```
 
 The type can be used in three ways. First, say we observe $Z_i=1.0$, then we reprent that as `Z = StandardNormalSample(1.0)`.  A more advanced functionality consists of `StandardNormalSample(missing)`, which represents the random variable $Z_i$ without having observed its realization yet. 
@@ -38,32 +39,44 @@ The main interface functions are the following:
 ```{julia}
 #| echo: false
 #| output: asis
-DocumenterQuarto.doc(Empirikos, :likelihood_distribution)
+print(DocumenterQuarto.doc(Empirikos, :likelihood_distribution))
 ```
+
+## `response`
+
+::: {.callout appearance="minimal"}
+```{julia}
+#| echo: false
+#| output: asis
+print(DocumenterQuarto.process(@doc response(::EBayesSample)))
+```
+:::
 
 ```{julia}
 #| echo: false
 #| output: asis
-DocumenterQuarto.doc(Empirikos, :response)
+print(DocumenterQuarto.doc(Empirikos, :marginalize))
 ```
 
+## `pdf`
+
+::: {.callout appearance="minimal"}
 ```{julia}
 #| echo: false
 #| output: asis
-DocumenterQuarto.doc(Empirikos, :marginalize)
+print(DocumenterQuarto.process(@doc pdf(::Distribution, ::EBayesSample)))
 ```
+:::
 
+## `cdf`
+
+::: {.callout appearance="minimal"}
 ```{julia}
 #| echo: false
 #| output: asis
-DocumenterQuarto.doc(Empirikos, :pdf)
+print(DocumenterQuarto.process(@doc cdf(::Distribution, ::EBayesSample)))
 ```
-
-```{julia}
-#| echo: false
-#| output: asis
-DocumenterQuarto.doc(Empirikos, :cdf)
-```
+:::
 
 
 
@@ -75,20 +88,59 @@ Currently, the following samples have been implemented.
 ```{julia}
 #| echo: false
 #| output: asis
-DocumenterQuarto.doc(Empirikos, :NormalSample)
+print(DocumenterQuarto.doc(Empirikos, :NormalSample))
 ```
 
 ```{julia}
 #| echo: false
 #| output: asis
-DocumenterQuarto.doc(Empirikos, :BinomialSample)
+print(DocumenterQuarto.doc(Empirikos, :BinomialSample))
 ```
 
 ```{julia}
 #| echo: false
 #| output: asis
-DocumenterQuarto.doc(Empirikos, :PoissonSample)
+print(DocumenterQuarto.doc(Empirikos, :PoissonSample))
 ```
 
+```{julia}
+#| echo: false
+#| output: asis
+print(DocumenterQuarto.doc(Empirikos, :TruncatedPoissonSample))
+```
 
+```{julia}
+#| echo: false
+#| output: asis
+print(DocumenterQuarto.doc(Empirikos, :FoldedNormalSample))
+```
 
+```{julia}
+#| echo: false
+#| output: asis
+print(DocumenterQuarto.doc(Empirikos, :ScaledChiSquareSample))
+```
+
+```{julia}
+#| echo: false
+#| output: asis
+print(DocumenterQuarto.doc(Empirikos, :NormalChiSquareSample))
+```
+
+```{julia}
+#| echo: false
+#| output: asis
+print(DocumenterQuarto.doc(Empirikos, :NoncentralTSample))
+```
+
+```{julia}
+#| echo: false
+#| output: asis
+print(DocumenterQuarto.doc(Empirikos, :NonCentralHypergeometricSample))
+```
+
+```{julia}
+#| echo: false
+#| output: asis
+print(DocumenterQuarto.doc(Empirikos, :BivariateBinomialSample))
+```
