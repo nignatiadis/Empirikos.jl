@@ -47,11 +47,11 @@ function pdf(prior::PriorVariable{<:AbstractMixturePriorClass}, Z::EBayesSample)
     @expression(model, dot(finite_param, pdf_combination))
 end
 
-function rescaled_pdf(prior::PriorVariable{<:AbstractMixturePriorClass}, Z::EBayesSample)
-    (; convexclass, finite_param, model) = prior
-    logpdf_combination = logpdf.(components(convexclass), Z)
-    pdf_combination = exp.(logpdf_combination .- maximum(logpdf_combination))
-    @expression(model, dot(finite_param, pdf_combination))
+# Matrix with the marginal density of each `Z` under each mixture component. Each row is divided
+# by its largest entry, which is more stable numerically and does not change the NPMLE.
+function rescaled_pdf(convexclass::AbstractMixturePriorClass, Zs)
+    logpdfs = logpdf.(permutedims(components(convexclass)), Zs)
+    exp.(logpdfs .- maximum(logpdfs; dims = 2))
 end
 
 function cdf(prior::PriorVariable{<:AbstractMixturePriorClass}, Z::EBayesSample)

@@ -10,6 +10,9 @@ in the `convexclass` ``\\mathcal{G}``, estimate ``G`` by Nonparametric Maximum L
 ```
 where ``f_{i,G}(z) = \\int p_i(z \\mid \\mu) dG(\\mu)`` is the marginal density of the ``i``-th sample.
 The optimization is conducted by a JuMP compatible `solver`.
+
+With `solver = Hypatia.Optimizer`, a faster formulation specific to Hypatia is used. To solve the
+same problem with the formulation used for all other solvers, pass `() -> Hypatia.Optimizer()`.
 """
 struct NPMLE{C, S} <: ConvexMinimumDistanceMethod
     convexclass::C
@@ -68,25 +71,27 @@ function StatsBase.fit(method::ConvexMinimumDistanceMethod, Zs; kwargs...)
 end
 
 function _fit(npmle::NPMLE, Zs)
-    (; convexclass, solver) = npmle
-    model = Model(with_defaults(solver))
+    (; convexclass) = npmle
+    solver = with_defaults(npmle.solver)
+    model = Model(solver)
+    A = rescaled_pdf(convexclass, Zs)
+    w = multiplicity(Zs) ./ nobs(Zs)
+    g = npmle_weights!(model, solver.optimizer_constructor, A, w)
+    FittedConvexMinimumDistance(convexclass(g), npmle, model)
+end
 
-    π = Empirikos.prior_variable!(model, convexclass)
-    # the output is equal to the marginal density (for each Z_i) up to a multiplicative constant
-    # such an approach is more stable numerically
-    f = rescaled_pdf.(π, Zs)
-
-    _mult = multiplicity(Zs) ./ nobs(Zs)
-    n = length(_mult)
-
+# Maximize `sum(w .* log.(A * g))` over mixing weights `g`. Package extensions add faster methods
+# for specific solvers.
+function npmle_weights!(model, optimizer, A, w)
+    n, K = size(A)
+    @variable(model, g[1:K] >= 0)
+    @constraint(model, sum(g) == 1)
     @variable(model, u)
-
-    @constraint(model, vcat(u, f, _mult) in MathOptInterface.RelativeEntropyCone(2n + 1))
+    @constraint(model, vcat(u, A * g, w) in MathOptInterface.RelativeEntropyCone(2n + 1))
     @objective(model, Min, u)
     optimize!(model)
     check_moi_optimal(model)
-    estimated_prior = π()
-    FittedConvexMinimumDistance(estimated_prior, npmle, model)
+    JuMP.value.(g)
 end
 
 """

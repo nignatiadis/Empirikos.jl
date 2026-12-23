@@ -4,7 +4,6 @@ format:
   html:
     fig-width: 8
     fig-height: 4
-    fig-dpi: 300
 ---
 
 # Reproducing the REBayes R vignette
@@ -51,7 +50,7 @@ normal_Zs = StandardNormalSample.(zs)
 first(normal_Zs, 3)
 ```
 
-We now fit the nonparametric maximum likelihood estimator (NPMLE) using the Mosek optimizer. In REBayes, this would be done with a single call to `GLmix(y)`, while in Empirikos we use the more general `fit` function with NPMLE specification:
+We now fit the nonparametric maximum likelihood estimator (NPMLE) using the Hypatia optimizer. In REBayes, this would be done with a single call to `GLmix(y)`, while in Empirikos we use the more general `fit` function with NPMLE specification:
 
 ```{julia}
 normal_npmle = fit(NPMLE(DiscretePriorClass(), Hypatia.Optimizer), normal_Zs)
@@ -169,10 +168,8 @@ sum(response.(norberg_Zs) .== 0) # how many zeros in the samples?
 Now we fit the NPMLE with a finer grid of 1000 points:
 
 ```{julia}
-norberg_npmle = fit(NPMLE(DiscretePriorClass(),  		                  
-                    Hypatia.Optimizer; 		                  
-                    prior_grid_length=1000),  					
-                    norberg_Zs);
+norberg_npmle = fit(NPMLE(DiscretePriorClass(), Hypatia.Optimizer), norberg_Zs;
+                    prior_grid_size=1000);
 ```
 
 In REBayes, this would be accomplished with the `Pmix` function with exposure arguments, but our approach provides a unified interface with the type system handling the exposure information.

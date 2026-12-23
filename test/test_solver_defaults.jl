@@ -14,7 +14,7 @@ with_own_stepper = optimizer_with_attributes(
     "stepper" => Hypatia.Solvers.CombinedStepper{Float64}(prox_bound = 0.7),
 )
 
-@test prox_bound(Hypatia.Optimizer) == 0.9
+@test prox_bound(Hypatia.Optimizer) == 0.8
 @test prox_bound(with_own_stepper) == 0.7
 
 with_tol_slow = Empirikos.with_defaults(optimizer_with_attributes(Hypatia.Optimizer, "tol_slow" => 1e-5))

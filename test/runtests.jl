@@ -81,6 +81,10 @@ end
     include("test_solver_defaults.jl")
 end
 
+@testset "Hypatia NPMLE" begin
+    include("test_hypatia_npmle.jl")
+end
+
 @testset "Kernel density tests" begin
     include("test_kernel_density.jl")
 end
