@@ -47,10 +47,15 @@ end
         linestyle := [_linestyle _linestyle]
         return x, [lower upper]
     else
-	    cis_ribbon  = estimate .- lower, upper .- estimate
-	    fillalpha --> 0.36
-	    seriescolor --> "#018AC4"
-	    ribbon := cis_ribbon
+        seriescolor --> "#018AC4"
+        # drawn with `fillrange` rather than `ribbon`, so that the legend shows the color of the band
+        @series begin
+            fillalpha --> 0.36
+            fillrange := upper
+            linealpha := 0
+            x, lower
+        end
+        label := nothing
         linealpha --> 0
         return x, estimate
     end
