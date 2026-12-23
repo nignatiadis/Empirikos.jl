@@ -510,6 +510,7 @@ window.Quarto = {
 \widehat{G}_n \in \operatorname{argmax}_{G \in \mathcal{G}}\left\{\sum_{i=1}^n \log( f_{i,G}(Z_i)) \right\},
 \]</span></p>
 <p>where <span class="math inline">\(f_{i,G}(z) = \int p_i(z \mid \mu) dG(\mu)\)</span> is the marginal density of the <span class="math inline">\(i\)</span>-th sample. The optimization is conducted by a JuMP compatible <code>solver</code>.</p>
+<p>With <code>solver = Hypatia.Optimizer</code>, a faster formulation specific to Hypatia is used. To solve the same problem with the formulation used for all other solvers, pass <code>() -&gt; Hypatia.Optimizer()</code>.</p>
 </div>
 </div>
 </div>
