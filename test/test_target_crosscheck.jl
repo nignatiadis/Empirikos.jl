@@ -142,6 +142,11 @@ end
     end
     @test symm(StandardNormalSample(60.0))(Normal(0, 1)) ≈ 30
     @test symm(StandardNormalSample(0.0))(Normal(1, 1)) ≈ 0 atol = 1e-12
+
+    # Only defined for Normal samples; other samples must not be treated as the value of a Normal sample.
+    poisson_target = symm(PoissonSample(2))
+    @test_throws ArgumentError poisson_target(Gamma(1, 1))
+    @test denominator(poisson_target)(0.5) ≈ pdf(Poisson(0.5), 2)
 end
 
 # The targets of https://github.com/Yefeng0920/replication_EcoEvo_git, defined outside of the package.

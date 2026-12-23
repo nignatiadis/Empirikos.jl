@@ -272,4 +272,5 @@ end
 (target::SymmetrizedPosteriorMean{<:AbstractNormalSample{<:Number}})(μ::Number) = target(Dirac(μ))
 
 # Marginal density of |Z|
-Base.denominator(target::SymmetrizedPosteriorMean) = MarginalDensity(FoldedNormalSample(target.Z))
+Base.denominator(target::SymmetrizedPosteriorMean{<:AbstractNormalSample{<:Number}}) =
+    MarginalDensity(FoldedNormalSample(target.Z))
