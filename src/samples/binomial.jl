@@ -105,7 +105,8 @@ Base.@kwdef struct ChiSquaredFLocalization{T,S} <: FLocalization
     discretizer::S = nothing
 end
 
-vexity(::ChiSquaredFLocalization) = ConvexVexity()
+# the constraint is a second-order cone constraint, so the Charnes-Cooper transformation applies
+vexity(::ChiSquaredFLocalization) = LinearVexity()
 
 
 struct FittedChiSquaredFLocalization{T,S,D<:StatsDiscretizations.Dictionary{T,S},C} <: FittedFLocalization
@@ -159,8 +160,8 @@ function flocalization_constraint!(
     band = chisq.band
     for (i, (Z, pdf_value)) in enumerate(zip(keys(chisq.summary), values(chisq.summary)))
         _pdf = pdf(prior, Z::EBayesSample)
-        @constraint(model, [ts[i]; n * _pdf; n * _pdf - n * pdf_value] in RotatedSecondOrderCone())
+        @constraint(model, [ts[i]; _pdf; _pdf - pdf_value] in RotatedSecondOrderCone())
     end
-    @constraint(model, sum(ts) <= band/2)
+    @constraint(model, sum(ts) <= band / (2n))
     model
 end

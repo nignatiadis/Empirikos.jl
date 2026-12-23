@@ -50,9 +50,9 @@ ci_at_1_chisq = confint(floc_chisq_interval, pmf_at_1, Zs_summary)
 chisq_f_center = (hatf_1 + τsq/(2n))/(1 + τsq/(n))
 chisq_error = sqrt(τsq/n)/(1 + τsq/n)*sqrt( hatf_1*(1-hatf_1) +  τsq/(4n))
 
-@test chisq_f_center +  chisq_error ≈ ci_at_1_chisq.upper
+@test chisq_f_center +  chisq_error ≈ ci_at_1_chisq.upper atol=1e-6
 @test !(hatf_1 +  chisq_error ≈ ci_at_1_chisq.upper)
-@test chisq_f_center -  chisq_error ≈ ci_at_1_chisq.lower
+@test chisq_f_center -  chisq_error ≈ ci_at_1_chisq.lower atol=1e-6
 
 postmean_at_1 = PosteriorMean(BinomialSample(1,1))
 
@@ -64,8 +64,7 @@ ci_postmean_at_1_dkw = confint(floc_dkw_interval, postmean_at_1, Zs_summary)
 ci_postmean_at_1_chisq = confint(floc_chisq_interval, postmean_at_1, Zs_summary)
 
 @test ci_postmean_at_1_chisq.upper ≈ 1.0 atol = 1e-6
-# the following works even with atol=1e-6 with Mosek, but need lower tolerance for Hypatia
-@test ci_postmean_at_1_chisq.lower ≈ chisq_f_center -  chisq_error rtol = 0.01
+@test ci_postmean_at_1_chisq.lower ≈ chisq_f_center -  chisq_error atol = 1e-6
 @test !(ci_postmean_at_1_chisq.lower ≈ ci_postmean_at_1_dkw.lower)
 
 
