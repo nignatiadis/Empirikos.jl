@@ -124,7 +124,7 @@ end
 function StatsBase.fit(method::FLocalizationInterval{<:FittedFLocalization},
     target::AbstractPosteriorTarget, opt::CharnesCooper)
 
-    lfp = LinearFractionalModel(method.solver)
+    lfp = LinearFractionalModel(with_defaults(method.solver))
     g = Empirikos.prior_variable!(lfp, method.convexclass)
 
     Empirikos.flocalization_constraint!(lfp, method.flocalization, g)
@@ -182,7 +182,7 @@ function StatsBase.fit(method::FLocalizationInterval{<:Empirikos.FittedFLocaliza
     _max_vals = Vector{Float64}(undef, n_bisection)
     _min_vals = Vector{Float64}(undef, n_bisection)
 
-    model = Model(solver)
+    model = Model(with_defaults(solver))
     g = Empirikos.prior_variable!(model, convexclass)
 
     Empirikos.flocalization_constraint!(model, flocalization, g)
@@ -302,7 +302,7 @@ end
 function StatsBase.fit(method::FLocalizationInterval{<:Empirikos.FittedFLocalization},
     target::Empirikos.LinearEBayesTarget)
 
-    lp = Model(method.solver)
+    lp = Model(with_defaults(method.solver))
     g = Empirikos.prior_variable!(lp, method.convexclass)
 
     Empirikos.flocalization_constraint!(lp, method.flocalization, g)

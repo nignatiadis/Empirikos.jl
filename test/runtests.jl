@@ -77,6 +77,10 @@ end
     include("test_flocalization_intervals.jl")
 end
 
+@testset "Solver defaults" begin
+    include("test_solver_defaults.jl")
+end
+
 @testset "Kernel density tests" begin
     include("test_kernel_density.jl")
 end

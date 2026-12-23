@@ -185,7 +185,7 @@ function initialize_modulus_model(method::AMARI, ::Type{ModulusModelWithF}, targ
         estimated_marginal_density = StatsDiscretizations.dictfun(discretizer, z-> pdf(method.plugin_G.prior, z), x->set_response(Z,x))
     end
 
-    model = Model(solver)
+    model = Model(with_defaults(solver))
 
     g1 = Empirikos.prior_variable!(model, convexclass)
     g2 = Empirikos.prior_variable!(model, convexclass)
@@ -239,7 +239,7 @@ function initialize_modulus_model(method::AMARI, ::Type{ModulusModelWithoutF}, t
 
     (; flocalization, convexclass, discretizer, plugin_G, solver, representative_eb_samples) = method
 
-    model = Model(solver)
+    model = Model(with_defaults(solver))
 
     g1 = Empirikos.prior_variable!(model, convexclass)
     g2 = Empirikos.prior_variable!(model, convexclass)
@@ -270,6 +270,7 @@ end
 function set_δ!(modulus_model::AbstractModulusModel, δ)
     set_normalized_rhs(modulus_model.bound_delta, δ)
     optimize!(modulus_model.model)
+    check_moi_optimal(modulus_model.model)
     modulus_model
 end
 
@@ -278,6 +279,7 @@ function set_target!(modulus_model::AbstractModulusModel, target::Empirikos.Line
     @objective(model, Max, target(g2) - target(g1))
     modulus_model = @set modulus_model.target = target
     optimize!(model)
+    check_moi_optimal(model)
     modulus_model
 end
 
@@ -654,7 +656,7 @@ function worst_case_bias_lp(fitted_amari::AMARI, Q::QDonoho, target; max=true)
 
     transposed_intervals = reshape(discretizer, 1, length(discretizer))
     Zs = set_response.(representative_eb_samples.vec, transposed_intervals)
-    model = Model(solver)
+    model = Model(with_defaults(solver))
 
     g1 = prior_variable!(model, convexclass)
     flocalization_constraint!(model, flocalization, g1)
@@ -664,10 +666,12 @@ function worst_case_bias_lp(fitted_amari::AMARI, Q::QDonoho, target; max=true)
 
     @objective(model, Max, dot(f_G, Qs) - target(g1))
     optimize!(model)
+    check_moi_optimal(model)
     maxbias = JuMP.objective_value(model)
 
     @objective(model, Min, dot(f_G, Qs) - target(g1))
     optimize!(model)
+    check_moi_optimal(model)
     minbias = JuMP.objective_value(model)
 
     expected_var = dot(Qs.^2, pdf.(fitted_amari.plugin_G, Zs) .* representative_eb_samples.probs)

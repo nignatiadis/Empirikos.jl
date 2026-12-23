@@ -27,15 +27,18 @@ StatsBase = "2913bbd2-ae8a-5f71-8c99-4fb6c76f3a91"
 StatsDiscretizations = "1d0cfea5-fabc-4e25-85a8-945fa8abc3c9"
 
 [weakdeps]
+Hypatia = "b99e6be6-89ff-11e8-14f8-45c827f4f8f2"
 Splines2 = "5a560754-308a-11ea-3701-ef72685e98d6"
 
 [extensions]
+EmpirikosHypatiaExt = "Hypatia"
 EmpirikosSplines2Ext = "Splines2"
 
 [compat]
 CSV = "0.10, 1"
 DataStructures = "0.17,0.18"
 Distributions = "0.25.129"
+Hypatia = "0.10, 0.11, 0.12"
 JuMP = "^1"
 KernelDensity = "0.6"
 LinearAlgebra = "1.9"
