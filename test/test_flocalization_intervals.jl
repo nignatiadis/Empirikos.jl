@@ -57,16 +57,16 @@ mosek_confint1_upper = 0.6648705613789273
 @test confint1 == confint1_prefitted2
 
 
-# For KDE-F-Localization, check whether solutions with LinearVexity and ConvexVexity match up to numerical error.
+# For KDE-F-Localization, check whether Charnes-Cooper and bisection match up to numerical error.
 
 
-confint1_prefitted_convexvexity =
-    confint(floc_interval_prefitted, target1, Zs_standard, Empirikos.ConvexVexity())
+confint1_prefitted_bisection =
+    confint(floc_interval_prefitted, target1, Empirikos.QuasiConvexBisection())
 
 
-@test confint1.α == confint1_prefitted_convexvexity.α
-@test confint1.lower ≈ confint1_prefitted_convexvexity.lower rtol = 0.005
-@test confint1.upper ≈ confint1_prefitted_convexvexity.upper rtol = 0.005
+@test confint1.α == confint1_prefitted_bisection.α
+@test confint1.lower ≈ confint1_prefitted_bisection.lower rtol = 0.005
+@test confint1.upper ≈ confint1_prefitted_bisection.upper rtol = 0.005
 
 # For multiple targets, check if broadcasting works correctly.
 
