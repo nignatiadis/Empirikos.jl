@@ -28,7 +28,7 @@ Zsample =  NormalChiSquareSample(Zbar_scaled, σ̂², ν)
 @test marginalize(Z, product_distribution((μ=Normal(1.0, 3.0), σ²=Dirac(4.0)))).dists[1] == Normal(1.0, sqrt(4.0 + 9))
 
 # only implemented for centered normal so far
-@test_throws Exception marginalize(tmp, Normal(0.5))
+@test_throws Exception marginalize(T, Normal(0.5))
 
 prior = Normal(0.0, 2.0) 
 @test quadgk(λ-> likelihood(T,  λ)*pdf(prior, λ), -Inf, Inf)[1] ≈ pdf(prior, T)
