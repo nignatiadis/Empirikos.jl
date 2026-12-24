@@ -136,6 +136,24 @@ density_ci_discrete = confint(floc_interval_discrete, density_target)
 @test infinity_band_lb ≈ density_ci_discrete.lower rtol = 0.001
 
 
+# Targets of different kinds can be combined, in any order.
+mixed_targets = [target1, density_target, PosteriorVariance(StandardNormalSample(1.0)), Empirikos.PriorMean(), target2]
+floc_interval_dkw = FLocalizationInterval(;
+    flocalization = DvoretzkyKieferWolfowitz(0.05),
+    solver = () -> Hypatia.Optimizer(; verbose = false),
+    convexclass = MixturePriorClass(Normal.(-2:0.25:2, 1)),
+    n_bisection = 10,
+)
+for targets in (mixed_targets, reverse(mixed_targets))
+    for (ci, target) in zip(confint(floc_interval_dkw, targets, Zs_standard), targets)
+        ci_alone = confint(floc_interval_dkw, target, Zs_standard)
+        @test ci.target == target
+        @test ci.lower ≈ ci_alone.lower atol = 1e-6
+        @test ci.upper ≈ ci_alone.upper atol = 1e-6
+    end
+end
+
+
 # Intervals are nested for larger level.
 
 gauss_loc_01 =

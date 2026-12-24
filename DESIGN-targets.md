@@ -1,7 +1,5 @@
 # How targets are evaluated
 
-Status: implemented on the branch `target-cleanup`.
-
 ## The idea
 
 **Get the posterior, then summarize it.**
