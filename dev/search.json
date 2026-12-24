@@ -462,7 +462,7 @@
     "href": "manual/estimands.html#posteriorvariance",
     "title": "Estimands",
     "section": "PosteriorVariance",
-    "text": "PosteriorVariance\n\n\n\n\n\n\nPosteriorVariance(Z::EBayesSample) &lt;: AbstractPosteriorTarget\nType representing the posterior variance, i.e.,\n\\[\nV_G[\\mu_i \\mid Z_i = z]\n\\]",
+    "text": "PosteriorVariance\n\n\n\n\n\n\nPosteriorVariance(Z::EBayesSample) &lt;: AbstractPosteriorTarget\nType representing the posterior variance, i.e.,\n\\[\nV_G[\\mu_i \\mid Z_i = z]\n\\]\nWith a FLocalizationInterval, the confidence interval is based on \\(V_G[\\mu_i \\mid Z_i = z] = \\min_c E_G[(\\mu_i - c)^2 \\mid Z_i = z]\\). This is Algorithm 2 in the rejoinder of Ignatiadis and Wager (2022), except that the upper end is also minimized over \\(c\\), which can make the interval shorter.",
     "crumbs": [
       "Manual",
       "<span class='chapter-number'>5</span>  <span class='chapter-title'>Estimands</span>"
@@ -528,7 +528,7 @@
     "href": "manual/estimands.html#denominator",
     "title": "Estimands",
     "section": "denominator",
-    "text": "denominator\n\n\n\n\n\n\nBase.denominator(target::BasicPosteriorTarget)\nSuppose a posterior target \\(\\theta_G(z)\\), such as the posterior mean can be written as:\n\\[\n\\theta_G(z) = \\frac{ a_G(z)}{f_G(z)} = \\frac{ \\int h(\\mu)dG(\\mu)}{\\int p(z \\mid \\mu)dG(\\mu)}.\n\\]\nFor example, for the posterior mean \\(h(\\mu) =  \\mu \\cdot p(z \\mid \\mu)\\). Then Base.denominator returns the linear functional representing \\(G \\mapsto f_G(z)\\) (i.e., typically the marginal density). Also see Base.numerator(::BasicPosteriorTarget).",
+    "text": "denominator\n\n\n\n\n\n\nBase.denominator(target::BasicPosteriorTarget)\nSuppose a posterior target \\(\\theta_G(z)\\), such as the posterior mean can be written as:\n\\[\n\\theta_G(z) = \\frac{ a_G(z)}{f_G(z)} = \\frac{ \\int h(\\mu)dG(\\mu)}{\\int p(z \\mid \\mu)dG(\\mu)}.\n\\]\nFor example, for the posterior mean \\(h(\\mu) =  \\mu \\cdot p(z \\mid \\mu)\\). Then Base.denominator returns the linear functional representing \\(G \\mapsto f_G(z)\\) (i.e., typically the marginal density). Also see Base.numerator(::BasicPosteriorTarget).\n\n\n\n\n\n\n\nIgnatiadis, Nikolaos, and Stefan Wager. 2022. “Confidence Intervals for Nonparametric Empirical Bayes Analysis (with Discussion and a Rejoinder by the Authors).” Journal of the American Statistical Association 117 (539): 1149–66. https://doi.org/10.1080/01621459.2021.2008403.",
     "crumbs": [
       "Manual",
       "<span class='chapter-number'>5</span>  <span class='chapter-title'>Estimands</span>"

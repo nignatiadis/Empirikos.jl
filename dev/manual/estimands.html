@@ -61,7 +61,26 @@ div.sourceCode
 @media screen {
 pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
-</style>
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="../site_libs/quarto-nav/quarto-nav.js"></script>
@@ -559,6 +578,7 @@ julia&gt; postmean2(G)
 <p><span class="math display">\[
 V_G[\mu_i \mid Z_i = z]
 \]</span></p>
+<p>With a <a href="#FLocalizationInterval"><code>FLocalizationInterval</code></a>, the confidence interval is based on <span class="math inline">\(V_G[\mu_i \mid Z_i = z] = \min_c E_G[(\mu_i - c)^2 \mid Z_i = z]\)</span>. This is Algorithm 2 in the rejoinder of <span class="citation" data-cites="ignatiadis2022confidence">Ignatiadis and Wager (<a href="../index.html#ref-ignatiadis2022confidence" role="doc-biblioref">2022</a>)</span>, except that the upper end is also minimized over <span class="math inline">\(c\)</span>, which can make the interval shorter.</p>
 </div>
 </div>
 </div>
@@ -671,6 +691,11 @@ L(G) = \varphi \star dG(z)
 </div>
 
 
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-ignatiadis2022confidence" class="csl-entry" role="listitem">
+Ignatiadis, Nikolaos, and Stefan Wager. 2022. <span>“Confidence Intervals for Nonparametric Empirical <span>Bayes</span> Analysis (with Discussion and a Rejoinder by the Authors).”</span> <em>Journal of the American Statistical Association</em> 117 (539): 1149–66. <a href="https://doi.org/10.1080/01621459.2021.2008403">https://doi.org/10.1080/01621459.2021.2008403</a>.
+</div>
+</div>
 </section>
 
 </main> <!-- /main -->
