@@ -64,71 +64,7 @@ function Empirikos.posterior(Z::BivariateBinomialSample, prior::Distributions.Pr
 end
 
 
-#-----------------------------------------------------------------------
-# Targets that compare the two success probabilities p = [p₁, p₂]
-#-----------------------------------------------------------------------
-
-# Mean and variance of p₁ - p₂
-_mean_difference(dbn) = mean(dbn)[1] - mean(dbn)[2]
-function _var_difference(dbn)
-    Σ = cov(dbn)
-    Σ[1, 1] + Σ[2, 2] - 2 * Σ[1, 2]
-end
-
-"""
-    PriorProbabilityGreater() <: LinearEBayesTarget
-
-``P_G[p_1 > p_2]``. For instance, the proportion of employers that favor group 1 over group 2, if ``p_1`` and ``p_2``
-are the callback probabilities of the two groups.
-"""
-struct PriorProbabilityGreater <: LinearEBayesTarget end
-
-(::PriorProbabilityGreater)(p::AbstractVector) = float(p[1] > p[2])
-
-"""
-    PriorDifferenceSecondMoment() <: LinearEBayesTarget
-
-``E_G[(p_1 - p_2)^2]``
-"""
-struct PriorDifferenceSecondMoment <: LinearEBayesTarget end
-
-(::PriorDifferenceSecondMoment)(p::AbstractVector) = abs2(p[1] - p[2])
-(::PriorDifferenceSecondMoment)(prior::Distribution) = abs2(_mean_difference(prior)) + _var_difference(prior)
-
-"""
-    PosteriorProbabilityGreater(Z::BivariateBinomialSample) <: BasicPosteriorTarget
-
-``P_G[p_1 > p_2 \\mid Z]``. For instance, the probability that an employer with callbacks `Z` discriminates against
-group 2, equation (2.3) in Gu, Ignatiadis and Shaikh (2025), arXiv:2508.13110.
-"""
-struct PosteriorProbabilityGreater{T} <: BasicPosteriorTarget
-    Z::T
-end
-
-(::PosteriorProbabilityGreater)(p::AbstractVector) = float(p[1] > p[2])
-
-"""
-    PosteriorMeanDifference(Z::BivariateBinomialSample) <: BasicPosteriorTarget
-
-``E_G[p_1 - p_2 \\mid Z]``
-"""
-struct PosteriorMeanDifference{T} <: BasicPosteriorTarget
-    Z::T
-end
-
-(::PosteriorMeanDifference)(p::AbstractVector) = p[1] - p[2]
-posterior_value(::PosteriorMeanDifference, post) = _mean_difference(post)
-
-"""
-    PosteriorDifferenceVariance(Z::BivariateBinomialSample) <: NonlinearPosteriorTarget
-
-``V_G[p_1 - p_2 \\mid Z]``
-"""
-struct PosteriorDifferenceVariance{T} <: NonlinearPosteriorTarget
-    Z::T
-end
-
-posterior_value(::PosteriorDifferenceVariance, post) = _var_difference(post)
+# Targets about new samples. The file pair_targets.jl has targets that compare p₁ and p₂.
 
 """
     PredictiveComparison(L, Z::BivariateBinomialSample, compare) <: BasicPosteriorTarget

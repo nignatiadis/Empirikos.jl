@@ -39,6 +39,3 @@ function posterior(Z::MultivariateNormalSample{<:AbstractVector{<:Number}}, prio
     W = A / (A + Σ)      # weight of the observation
     MvNormal(mean(prior) + W * (response(Z) - mean(prior)), Symmetric(W * Σ))
 end
-
-posterior_value(::PosteriorProbabilityGreater, post::MvNormal) =
-    ccdf(Normal(_mean_difference(post), sqrt(_var_difference(post))), 0)

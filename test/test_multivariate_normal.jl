@@ -7,7 +7,8 @@ using QuadGK
 using StableRNGs
 using Test
 
-using Empirikos: PosteriorMeanDifference, PosteriorProbabilityGreater
+using Empirikos: PosteriorDifferenceVariance, PosteriorMeanDifference, PosteriorProbabilityGreater,
+    PriorDifferenceSecondMoment, PriorProbabilityGreater
 
 mvn_Σ = [1.0 0.5; 0.5 2.0]
 mvn_Z = MultivariateNormalSample([1.0, 0.3], mvn_Σ)
@@ -32,6 +33,7 @@ end
 
     post1, post2 = Empirikos.posterior(Z1, G1), Empirikos.posterior(Z2, G2)
     @test PosteriorProbabilityGreater(Z)(G) ≈ quadgk(μ -> pdf(post1, μ) * cdf(post2, μ), -Inf, Inf)[1]
+    @test PosteriorDifferenceVariance(Z)(G) ≈ var(post1) + var(post2)
 end
 
 @testset "Mixture priors" begin
@@ -44,11 +46,22 @@ end
     @test PosteriorMean(mvn_Z)(G) ≈ sum(weights .* grid)
     @test PosteriorMeanDifference(mvn_Z)(G) ≈ 3 * weights[3]
     @test PosteriorProbabilityGreater(mvn_Z)(G) ≈ weights[3]
+    @test PosteriorDifferenceVariance(mvn_Z)(G) ≈ 9 * weights[3] * (1 - weights[3])
+    @test PriorProbabilityGreater()(G) ≈ 0.2
+    @test PriorDifferenceSecondMoment()(G) ≈ 9 * 0.2
 
     H = MvNormal([0.0, 0.0], [0.5 0.4; 0.4 0.5])
     p = 0.3 * pdf(mvn_prior, mvn_Z) / (0.3 * pdf(mvn_prior, mvn_Z) + 0.7 * pdf(H, mvn_Z))
     @test PosteriorMean(mvn_Z)(MixtureModel([mvn_prior, H], [0.3, 0.7])) ≈
           p * PosteriorMean(mvn_Z)(mvn_prior) + (1 - p) * PosteriorMean(mvn_Z)(H)
+end
+
+@testset "Targets for pairs need two parameters" begin
+    Z = MultivariateNormalSample(zeros(3), Matrix(1.0I, 3, 3))
+    G = MvNormal(zeros(3), Matrix(1.0I, 3, 3))
+    for target in (PosteriorMeanDifference(Z), PosteriorProbabilityGreater(Z), PosteriorDifferenceVariance(Z))
+        @test_throws DimensionMismatch target(G)
+    end
 end
 
 # G maximizes the likelihood if and only if the average of f_component(Zᵢ) / f_G(Zᵢ) is at most 1 for each component.
