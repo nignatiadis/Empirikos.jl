@@ -678,6 +678,237 @@
     ]
   },
   {
+    "objectID": "manual/datasets.html",
+    "href": "manual/datasets.html",
+    "title": "Datasets",
+    "section": "",
+    "text": "Poisson samples\nThe package includes the datasets below. Each one is a module. load_table returns the original table, and ebayes_samples returns the data as empirical Bayes samples:",
+    "crumbs": [
+      "Manual",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "manual/datasets.html#bichsel",
+    "href": "manual/datasets.html#bichsel",
+    "title": "Datasets",
+    "section": "Bichsel",
+    "text": "Bichsel\n\n\n\n\n\n\nBichsel\nNumber of claims z in 1961 among 119,853 holders of a Swiss automobile insurance policy. With ebayes_samples(combine=true), policies with 5 or more claims are grouped together.\nReference:\n\nBichsel, F. (1964). Erfahrungs-Tarifierung in der Motorfahrzeughaftpflicht-Versicherung. Mitteilungen der Vereinigung Schweizerischer Versicherungsmathematiker, 64, 119–130.",
+    "crumbs": [
+      "Manual",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "manual/datasets.html#thyrion",
+    "href": "manual/datasets.html#thyrion",
+    "title": "Datasets",
+    "section": "Thyrion",
+    "text": "Thyrion\n\n\n\n\n\n\nThyrion\nNumber of accidents z in one year among 9,461 vehicles insured by La Royale Belge.\nReference:\n\nThyrion, P. (1960). Contribution à l’étude du bonus pour non sinistre en assurance automobile. ASTIN Bulletin, 1(3), 142–162.",
+    "crumbs": [
+      "Manual",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "manual/datasets.html#norberg",
+    "href": "manual/datasets.html#norberg",
+    "title": "Datasets",
+    "section": "Norberg",
+    "text": "Norberg\n\n\n\n\n\n\nNorberg\nGroup life insurance in Norway: number of deaths and exposure for 72 occupational groups. The samples use the exposure divided by 344, as in the R package REBayes.\nReference:\n\nNorberg, R. (1989). Experience rating in group life insurance. Scandinavian Actuarial Journal, 1989(4), 194–224.",
+    "crumbs": [
+      "Manual",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "manual/datasets.html#truncated-poisson-samples",
+    "href": "manual/datasets.html#truncated-poisson-samples",
+    "title": "Datasets",
+    "section": "Truncated Poisson samples",
+    "text": "Truncated Poisson samples",
+    "crumbs": [
+      "Manual",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "manual/datasets.html#butterfly",
+    "href": "manual/datasets.html#butterfly",
+    "title": "Datasets",
+    "section": "Butterfly",
+    "text": "Butterfly\n\n\n\n\n\n\nButterfly\nButterflies collected in Malaya: y species were caught exactly x times, for x up to 24. Species that were never caught are not observed.\nReference:\n\nFisher, R. A., Corbet, A. S. and Williams, C. B. (1943). The relation between the number of species and the number of individuals in a random sample of an animal population. Journal of Animal Ecology, 12(1), 42–58.",
+    "crumbs": [
+      "Manual",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "manual/datasets.html#shakespeare",
+    "href": "manual/datasets.html#shakespeare",
+    "title": "Datasets",
+    "section": "Shakespeare",
+    "text": "Shakespeare\n\n\n\n\n\n\nShakespeare\nWords in Shakespeare’s works: ns distinct words occur exactly Zs times, for Zs up to 100. Words that Shakespeare knew but did not use are not observed.\nReference:\n\nEfron, B. and Thisted, R. (1976). Estimating the number of unseen species: how many words did Shakespeare know? Biometrika, 63(3), 435–447.",
+    "crumbs": [
+      "Manual",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "manual/datasets.html#binomial-samples",
+    "href": "manual/datasets.html#binomial-samples",
+    "title": "Datasets",
+    "section": "Binomial samples",
+    "text": "Binomial samples",
+    "crumbs": [
+      "Manual",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "manual/datasets.html#lordcressie",
+    "href": "manual/datasets.html#lordcressie",
+    "title": "Datasets",
+    "section": "LordCressie",
+    "text": "LordCressie\n\n\n\n\n\n\nLordCressie\nScores x of 12,990 students on a psychological test with 20 questions. N1 counts the students with each score.\nReference:\n\nLord, F. M. and Cressie, N. (1975). An empirical Bayes procedure for finding an interval estimate. Sankhyā: The Indian Journal of Statistics, Series B, 37(1), 1–9.",
+    "crumbs": [
+      "Manual",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "manual/datasets.html#tacks",
+    "href": "manual/datasets.html#tacks",
+    "title": "Datasets",
+    "section": "Tacks",
+    "text": "Tacks\n\n\n\n\n\n\nTacks\nRolls of thumbtacks: a tack landed point up in x out of k = 9 rolls, for 320 combinations of tack, person and surface.\nReference:\n\nBeckett, L. and Diaconis, P. (1994). Spectral analysis for discrete longitudinal data. Advances in Mathematics, 103(1), 107–128.",
+    "crumbs": [
+      "Manual",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "manual/datasets.html#surgery",
+    "href": "manual/datasets.html#surgery",
+    "title": "Datasets",
+    "section": "Surgery",
+    "text": "Surgery\n\n\n\n\n\n\nSurgery\nSurgery of 844 cancer patients: s of the n lymph nodes that were removed were malignant.\nReference:\n\nGholami, S. et al. (2015). Number of lymph nodes removed and survival after gastric cancer resection: an analysis from the US Gastric Cancer Collaborative. Journal of the American College of Surgeons, 221(2), 291–299.",
+    "crumbs": [
+      "Manual",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "manual/datasets.html#efronmorrisbaseball",
+    "href": "manual/datasets.html#efronmorrisbaseball",
+    "title": "Datasets",
+    "section": "EfronMorrisBaseball",
+    "text": "EfronMorrisBaseball\n\n\n\n\n\n\nEfronMorrisBaseball\nBatting averages of 18 baseball players in the 1970 season: hits in their first 45 at bats, and the average over the remainder of the season. By default, ebayes_samples applies a variance-stabilizing transformation, so that the samples are approximately normal. ebayes_samples(variance_stabilized=false) returns the binomial samples.\nReference:\n\nEfron, B. and Morris, C. (1975). Data analysis using Stein’s estimator and its generalizations. Journal of the American Statistical Association, 70(350), 311–319.",
+    "crumbs": [
+      "Manual",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "manual/datasets.html#pairs-of-binomial-samples",
+    "href": "manual/datasets.html#pairs-of-binomial-samples",
+    "title": "Datasets",
+    "section": "Pairs of binomial samples",
+    "text": "Pairs of binomial samples",
+    "crumbs": [
+      "Manual",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "manual/datasets.html#bertrandmullainathan",
+    "href": "manual/datasets.html#bertrandmullainathan",
+    "title": "Datasets",
+    "section": "BertrandMullainathan",
+    "text": "BertrandMullainathan\n\n\n\n\n\n\nBertrandMullainathan\nCallbacks to fictitious job applications in Boston and Chicago: 1,112 job openings, each with 2 applications under distinctively white names (C_w callbacks) and 2 under distinctively Black names (C_b callbacks). F counts the openings with these callbacks.\nReference:\n\nBertrand, M. and Mullainathan, S. (2004). Are Emily and Greg more employable than Lakisha and Jamal? A field experiment on labor market discrimination. American Economic Review, 94(4), 991–1013.",
+    "crumbs": [
+      "Manual",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "manual/datasets.html#arceogomezcamposvasquez",
+    "href": "manual/datasets.html#arceogomezcamposvasquez",
+    "title": "Datasets",
+    "section": "ArceoGomezCamposVasquez",
+    "text": "ArceoGomezCamposVasquez\n\n\n\n\n\n\nArceoGomezCamposVasquez\nCallbacks to fictitious job applications in Mexico City: 799 job openings, each with applications from 4 women (C_f callbacks) and 4 men (C_m callbacks). F counts the openings with these callbacks.\nReference:\n\nArceo-Gomez, E. O. and Campos-Vazquez, R. M. (2014). Race and marriage in the labor market: a discrimination correspondence study in a developing country. American Economic Review, 104(5), 376–380.",
+    "crumbs": [
+      "Manual",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "manual/datasets.html#noncentral-hypergeometric-samples",
+    "href": "manual/datasets.html#noncentral-hypergeometric-samples",
+    "title": "Datasets",
+    "section": "Noncentral hypergeometric samples",
+    "text": "Noncentral hypergeometric samples",
+    "crumbs": [
+      "Manual",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "manual/datasets.html#collinslangman",
+    "href": "manual/datasets.html#collinslangman",
+    "title": "Datasets",
+    "section": "CollinsLangman",
+    "text": "CollinsLangman\n\n\n\n\n\n\nCollinsLangman\n25 randomized trials of histamine H2 antagonists for acute upper gastrointestinal hemorrhage. Each trial had XT events among NT treated patients, and XC events among NC controls.\nReference:\n\nCollins, R. and Langman, M. (1985). Treatment with histamine H2 antagonists in acute upper gastrointestinal hemorrhage: implications of randomized trials. New England Journal of Medicine, 313(11), 660–666.",
+    "crumbs": [
+      "Manual",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "manual/datasets.html#normal-samples",
+    "href": "manual/datasets.html#normal-samples",
+    "title": "Datasets",
+    "section": "Normal samples",
+    "text": "Normal samples",
+    "crumbs": [
+      "Manual",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "manual/datasets.html#prostate",
+    "href": "manual/datasets.html#prostate",
+    "title": "Datasets",
+    "section": "Prostate",
+    "text": "Prostate\n\n\n\n\n\n\nProstate\nZ-scores of 6,033 genes, from two-sample t-tests that compare the gene expression of 52 prostate cancer patients and 50 healthy controls.\nReference:\n\nSingh, D. et al. (2002). Gene expression correlates of clinical prostate cancer behavior. Cancer Cell, 1(2), 203–209.\n\nSee the following monograph for further illustrations of empirical Bayes methods on this dataset:\n\nEfron, B. (2012). Large-Scale Inference: Empirical Bayes Methods for Estimation, Testing, and Prediction. Cambridge University Press.",
+    "crumbs": [
+      "Manual",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "manual/datasets.html#psychologyreproducibility",
+    "href": "manual/datasets.html#psychologyreproducibility",
+    "title": "Datasets",
+    "section": "PsychologyReproducibility",
+    "text": "PsychologyReproducibility\n\n\n\n\n\n\nPsychologyReproducibility\nReplications of 86 psychology studies. The samples are the absolute values of the z-scores of the replications.\nReference:\n\nOpen Science Collaboration (2015). Estimating the reproducibility of psychological science. Science, 349(6251), aac4716.",
+    "crumbs": [
+      "Manual",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Datasets</span>"
+    ]
+  },
+  {
+    "objectID": "manual/datasets.html#neighborhoods",
+    "href": "manual/datasets.html#neighborhoods",
+    "title": "Datasets",
+    "section": "Neighborhoods",
+    "text": "Neighborhoods\n\n\n\n\n\n\nNeighborhoods\nEstimated effects of growing up in each of 741 US commuting zones on a child’s income as an adult, for children of parents at the 25th percentile of the income distribution (p25_coef, with standard error p25_se). The samples are for the 595 zones with an estimate.\nReference:\n\nChetty, R. and Hendren, N. (2018). The impacts of neighborhoods on intergenerational mobility II: county-level estimates. The Quarterly Journal of Economics, 133(3), 1163–1228.",
+    "crumbs": [
+      "Manual",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Datasets</span>"
+    ]
+  },
+  {
     "objectID": "vignettes/REBayes.html",
     "href": "vignettes/REBayes.html",
     "title": "Empirikos.jl: Reproducing REBayes Examples",
@@ -685,7 +916,7 @@
     "text": "Gaussian Mixture models\nThe goal of this notebook is to showcase the functionality of the Empirikos.jl package by (partially) reproducing results shown in the vignette of the R package REBayes (Koenker and Gu 2017).",
     "crumbs": [
       "Vignettes",
-      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Empirikos.jl: Reproducing REBayes Examples</span>"
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Empirikos.jl: Reproducing REBayes Examples</span>"
     ]
   },
   {
@@ -693,10 +924,10 @@
     "href": "vignettes/REBayes.html#gaussian-mixture-models",
     "title": "Empirikos.jl: Reproducing REBayes Examples",
     "section": "",
-    "text": "Needles and haystacks\nHere we demonstrate the classic “needles in a haystack” scenario from the REBayes vignette. This example simulates data where most observations come from a standard normal distribution (\\(\\mathrm{N}(0,1)\\)), while a small fraction (10%) come from a shifted normal (\\(\\mathrm{N}(2,1)\\)).\n\nμs = [fill(0, 900); fill(2, 100)]\nzs = sort(rand(MersenneTwister(100), Normal(), 1000) .+ μs);\n\nIn Empirikos.jl, we represent each observation as a StandardNormalSample object. This differs from REBayes where you would directly use a vector of observations as input to the GLmix function.\nThe StandardNormalSample type encapsulates the observation along with knowledge that it follows a standard normal likelihood (i.e., \\(Z_i \\mid \\mu_i \\sim \\mathrm{N}(\\mu_i, 1)\\)). This type-based approach is a key design feature of Empirikos.jl:\n\nIt allows the package to know the likelihood structure without additional arguments;\nIt enables multiple dispatch to handle different likelihood models;\nIt maintains a consistent interface across all empirical Bayes problems.\n\n\nnormal_Zs = StandardNormalSample.(zs)\nfirst(normal_Zs, 3)\n\n3-element Vector{StandardNormalSample{Float64}}:\n N(-3.1746277553967115; μ, σ=1.0)\n N(-2.990089450782722; μ, σ=1.0)\n N(-2.8559587291548225; μ, σ=1.0)\n\n\nWe now fit the nonparametric maximum likelihood estimator (NPMLE) using the Hypatia optimizer. In REBayes, this would be done with a single call to GLmix(y), while in Empirikos we use the more general fit function with NPMLE specification:\n\nnormal_npmle = fit(NPMLE(DiscretePriorClass(), quiet_hypatia), normal_Zs);\n\nThe NPMLE estimates the mixing distribution nonparametrically, which in this case should identify two mass points - one near 0 and another near 2.\nNext, we define our posterior targets - in this case, the posterior means:\n\nnormal_postmean_targets = PosteriorMean.(normal_Zs)\nfirst(normal_postmean_targets, 3)\n\n3-element Vector{PosteriorMean{StandardNormalSample{Float64}}}:\n 𝔼[μ | N(-3.1746277553967115; μ, σ=1.0)]\n 𝔼[μ | N(-2.990089450782722; μ, σ=1.0)]\n 𝔼[μ | N(-2.8559587291548225; μ, σ=1.0)]\n\n\nThe following code creates a three-panel plot showing:\n\nThe true mixture density\nThe estimated prior distribution (mixing distribution)\nThe posterior mean function (the shrinkage estimator)\n\n\ntrue_prior = DiscreteNonParametric([0.0; 2.0], [0.9; 0.1])\n\nmarginal_plot = plot(marginalize(NormalSample(1.0), true_prior),\n    components = false, title = \"True mixture\",\n    xguide = L\"z\", yguide = L\"f(z)\")\n\nprior_plot = plot(support(normal_npmle.prior), probs(normal_npmle.prior),\n    seriestype = :sticks, linewidth = 2, title = \"NPMLE prior\",\n    xguide = L\"\\mu\", yguide = L\"g(\\mu)\")\n\nposterior_mean_plot = plot(zs,\n    normal_postmean_targets.(normal_npmle.prior),\n    title = \"Posterior mean\",\n    xguide = L\"z\", yguide = L\"E[\\mu \\mid Z=z]\")\n\nplot(marginal_plot, prior_plot, posterior_mean_plot,\n    layout = (1, 3), size = (690, 240), titlefontsize = 11,\n    left_margin = 3Plots.mm, bottom_margin = 4Plots.mm)\n\n\n\n\n\n\nFigure 8.1: Gaussian mixture model analysis. Left: True mixture density. Middle: NPMLE estimated prior. Right: Posterior mean function showing shrinkage effect.\n\n\n\n\nThis plot is similar to what you would see in REBayes but is generated using Empirikos.jl’s object-oriented approach. The posterior mean function (right panel) shows the shrinkage effect: observations are pulled toward the mass points of the estimated prior distribution. The shrinkage is stronger for values close to the mass points and weaker in regions between them.",
+    "text": "Needles and haystacks\nHere we demonstrate the classic “needles in a haystack” scenario from the REBayes vignette. This example simulates data where most observations come from a standard normal distribution (\\(\\mathrm{N}(0,1)\\)), while a small fraction (10%) come from a shifted normal (\\(\\mathrm{N}(2,1)\\)).\n\nμs = [fill(0, 900); fill(2, 100)]\nzs = sort(rand(MersenneTwister(100), Normal(), 1000) .+ μs);\n\nIn Empirikos.jl, we represent each observation as a StandardNormalSample object. This differs from REBayes where you would directly use a vector of observations as input to the GLmix function.\nThe StandardNormalSample type encapsulates the observation along with knowledge that it follows a standard normal likelihood (i.e., \\(Z_i \\mid \\mu_i \\sim \\mathrm{N}(\\mu_i, 1)\\)). This type-based approach is a key design feature of Empirikos.jl:\n\nIt allows the package to know the likelihood structure without additional arguments;\nIt enables multiple dispatch to handle different likelihood models;\nIt maintains a consistent interface across all empirical Bayes problems.\n\n\nnormal_Zs = StandardNormalSample.(zs)\nfirst(normal_Zs, 3)\n\n3-element Vector{StandardNormalSample{Float64}}:\n N(-3.1746277553967115; μ, σ=1.0)\n N(-2.990089450782722; μ, σ=1.0)\n N(-2.8559587291548225; μ, σ=1.0)\n\n\nWe now fit the nonparametric maximum likelihood estimator (NPMLE) using the Hypatia optimizer. In REBayes, this would be done with a single call to GLmix(y), while in Empirikos we use the more general fit function with NPMLE specification:\n\nnormal_npmle = fit(NPMLE(DiscretePriorClass(), quiet_hypatia), normal_Zs);\n\nThe NPMLE estimates the mixing distribution nonparametrically, which in this case should identify two mass points - one near 0 and another near 2.\nNext, we define our posterior targets - in this case, the posterior means:\n\nnormal_postmean_targets = PosteriorMean.(normal_Zs)\nfirst(normal_postmean_targets, 3)\n\n3-element Vector{PosteriorMean{StandardNormalSample{Float64}}}:\n 𝔼[μ | N(-3.1746277553967115; μ, σ=1.0)]\n 𝔼[μ | N(-2.990089450782722; μ, σ=1.0)]\n 𝔼[μ | N(-2.8559587291548225; μ, σ=1.0)]\n\n\nThe following code creates a three-panel plot showing:\n\nThe true mixture density\nThe estimated prior distribution (mixing distribution)\nThe posterior mean function (the shrinkage estimator)\n\n\ntrue_prior = DiscreteNonParametric([0.0; 2.0], [0.9; 0.1])\n\nmarginal_plot = plot(marginalize(NormalSample(1.0), true_prior),\n    components = false, title = \"True mixture\",\n    xguide = L\"z\", yguide = L\"f(z)\")\n\nprior_plot = plot(support(normal_npmle.prior), probs(normal_npmle.prior),\n    seriestype = :sticks, linewidth = 2, title = \"NPMLE prior\",\n    xguide = L\"\\mu\", yguide = L\"g(\\mu)\")\n\nposterior_mean_plot = plot(zs,\n    normal_postmean_targets.(normal_npmle.prior),\n    title = \"Posterior mean\",\n    xguide = L\"z\", yguide = L\"E[\\mu \\mid Z=z]\")\n\nplot(marginal_plot, prior_plot, posterior_mean_plot,\n    layout = (1, 3), size = (690, 240), titlefontsize = 11,\n    left_margin = 3Plots.mm, bottom_margin = 4Plots.mm)\n\n\n\n\n\n\nFigure 9.1: Gaussian mixture model analysis. Left: True mixture density. Middle: NPMLE estimated prior. Right: Posterior mean function showing shrinkage effect.\n\n\n\n\nThis plot is similar to what you would see in REBayes but is generated using Empirikos.jl’s object-oriented approach. The posterior mean function (right panel) shows the shrinkage effect: observations are pulled toward the mass points of the estimated prior distribution. The shrinkage is stronger for values close to the mass points and weaker in regions between them.",
     "crumbs": [
       "Vignettes",
-      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Empirikos.jl: Reproducing REBayes Examples</span>"
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Empirikos.jl: Reproducing REBayes Examples</span>"
     ]
   },
   {
@@ -704,10 +935,10 @@
     "href": "vignettes/REBayes.html#binomial-npmle",
     "title": "Empirikos.jl: Reproducing REBayes Examples",
     "section": "Binomial NPMLE",
-    "text": "Binomial NPMLE\nNow we’ll analyze the Tacks dataset using a binomial mixture model. This classic dataset from Beckett and Diaconis involves outcomes from tossing thumbtacks.\n\ntacks_tbl = Empirikos.Tacks.load_table()\nfirst(tacks_tbl, 3)\n\n3-element Vector{CSV.Row}:\n (x = 7, k = 9)\n (x = 4, k = 9)\n (x = 6, k = 9)\n\n\nWe convert the table to a vector of BinomialSample objects, where each sample represents the number of successes out of a known number of trials:\n\ntack_Zs = BinomialSample.(tacks_tbl.x, Int64.(tacks_tbl.k))\nfirst(tack_Zs, 3)\n\n3-element Vector{BinomialSample{Int64, Int64}}:\n ℬ𝒾𝓃(7; p, n=9)\n ℬ𝒾𝓃(4; p, n=9)\n ℬ𝒾𝓃(6; p, n=9)\n\n\nIn REBayes, a similar analysis would use the Bmix function, but here we use our common fit interface with NPMLE. The information about the binomial likelihood is provided by the BinomialSample type instead, which makes the code more extensible and consistent across different likelihood models.\n\ntacks_npmle = fit(NPMLE(DiscretePriorClass(), quiet_hypatia), tack_Zs);\n\nLet’s visualize the estimated prior distribution of success probabilities:\n\nplot(support(tacks_npmle.prior), probs(tacks_npmle.prior),\n    seriestype = :sticks, linewidth = 2,\n    xguide = L\"p\", yguide = L\"g(p)\", size = (450, 300))\n\n\n\n\n\n\nFigure 8.2: Estimated prior distribution for the Tacks dataset showing the probability of a tack landing point-up.\n\n\n\n\nThe plot shows the estimated distribution of success probabilities for the tacks. The NPMLE identifies several mass points, indicating groups of tacks with different tendencies to land point-up.",
+    "text": "Binomial NPMLE\nNow we’ll analyze the Tacks dataset using a binomial mixture model. This classic dataset from Beckett and Diaconis involves outcomes from tossing thumbtacks.\n\ntacks_tbl = Empirikos.Tacks.load_table()\nfirst(tacks_tbl, 3)\n\n3-element Vector{CSV.Row}:\n (x = 7, k = 9)\n (x = 4, k = 9)\n (x = 6, k = 9)\n\n\nWe convert the table to a vector of BinomialSample objects, where each sample represents the number of successes out of a known number of trials:\n\ntack_Zs = BinomialSample.(tacks_tbl.x, Int64.(tacks_tbl.k))\nfirst(tack_Zs, 3)\n\n3-element Vector{BinomialSample{Int64, Int64}}:\n ℬ𝒾𝓃(7; p, n=9)\n ℬ𝒾𝓃(4; p, n=9)\n ℬ𝒾𝓃(6; p, n=9)\n\n\nIn REBayes, a similar analysis would use the Bmix function, but here we use our common fit interface with NPMLE. The information about the binomial likelihood is provided by the BinomialSample type instead, which makes the code more extensible and consistent across different likelihood models.\n\ntacks_npmle = fit(NPMLE(DiscretePriorClass(), quiet_hypatia), tack_Zs);\n\nLet’s visualize the estimated prior distribution of success probabilities:\n\nplot(support(tacks_npmle.prior), probs(tacks_npmle.prior),\n    seriestype = :sticks, linewidth = 2,\n    xguide = L\"p\", yguide = L\"g(p)\", size = (450, 300))\n\n\n\n\n\n\nFigure 9.2: Estimated prior distribution for the Tacks dataset showing the probability of a tack landing point-up.\n\n\n\n\nThe plot shows the estimated distribution of success probabilities for the tacks. The NPMLE identifies several mass points, indicating groups of tacks with different tendencies to land point-up.",
     "crumbs": [
       "Vignettes",
-      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Empirikos.jl: Reproducing REBayes Examples</span>"
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Empirikos.jl: Reproducing REBayes Examples</span>"
     ]
   },
   {
@@ -715,10 +946,10 @@
     "href": "vignettes/REBayes.html#poisson-npmle",
     "title": "Empirikos.jl: Reproducing REBayes Examples",
     "section": "Poisson NPMLE",
-    "text": "Poisson NPMLE\nFinally, we’ll analyze the Norberg insurance claims dataset, which consists of claim counts and exposure times for different occupational groups.\n\nnorberg_tbl = Empirikos.Norberg.load_table()\nfirst(norberg_tbl, 3)\n\n3-element Vector{CSV.Row}:\n (OccGroup = 1, Exposure = 3349.02, Death = 16)\n (OccGroup = 2, Exposure = 1394.0, Death = 5)\n (OccGroup = 3, Exposure = 479.81, Death = 0)\n\n\nWe convert the data to PoissonSample objects. Each sample captures both the count (death) and the exposure time:\n\nnorberg_Zs = Empirikos.PoissonSample.(\n    norberg_tbl.Death, norberg_tbl.Exposure ./ 344);\n\nLet’s examine the range of claim rates:\n\nextrema(response.(norberg_Zs) ./ nuisance_parameter.(norberg_Zs))\n\n(0.0, 8.888314708352173)\n\n\nAnd check how many groups had zero claims:\n\nsum(response.(norberg_Zs) .== 0) # how many zeros in the samples?\n\n23\n\n\nNow we fit the NPMLE with a finer grid of 1000 points:\n\nnorberg_npmle = fit(NPMLE(DiscretePriorClass(), quiet_hypatia),\n    norberg_Zs; prior_grid_size = 1000);\n\nIn REBayes, this would be accomplished with the Pmix function with exposure arguments, but our approach provides a unified interface with the type system handling the exposure information.\nLet’s visualize the results:\n\nθs = support(norberg_npmle.prior)\ngs = probs(norberg_npmle.prior)\n\nleft = plot(θs, gs, yguide = L\"g(\\theta)\",\n    seriestype = :sticks, linewidth = 2)\nright = plot(θs, gs .^ (1/3), yguide = L\"g(\\theta)^{1/3}\",\n    seriestype = :sticks, linewidth = 2)\n\nplot(left, right, xguide = L\"\\theta\", size = (690, 270),\n    left_margin = 3Plots.mm, bottom_margin = 4Plots.mm)\n\n\n\n\n\n\nFigure 8.3: Estimated risk distribution for insurance claims data. Left: Original scale. Right: Cube-root transformed to better visualize smaller masses.\n\n\n\n\nThe left panel shows the estimated risk distribution, while the right panel shows the cube-root transformation to better visualize smaller masses. Similar to the REBayes analysis, we can see evidence of groups with particularly high risk (around θ=8), which would be difficult to capture with a parametric approach.\nFinally, we compute the posterior means for each group:\n\nnorberg_postmean_npmle = PosteriorMean.(norberg_Zs).(norberg_npmle.prior)\nfirst(norberg_postmean_npmle, 5)\n\n5-element Vector{Float64}:\n 1.5110994876411734\n 1.1475661930793126\n 0.8908119043274937\n 1.1226967555550678\n 1.1341664395088364\n\n\nThese values represent the empirical Bayes credibility estimates for each occupation group’s risk factor. In insurance terminology, these would be used to set premiums that reflect both the overall portfolio patterns and each group’s specific experience.\n\n# Display the mean posterior estimate \nmean(norberg_postmean_npmle)\n\n1.1450391003800395\n\n\nThis mean value represents the overall risk level across all occupational groups after empirical Bayes adjustment.\n\n\n\n\nKoenker, Roger, and Jiaying Gu. 2017. “REBayes: An R Package for Empirical Bayes Mixture Methods.” Journal of Statistical Software 82 (8): 1–26. https://doi.org/10.18637/jss.v082.i08.",
+    "text": "Poisson NPMLE\nFinally, we’ll analyze the Norberg insurance claims dataset, which consists of claim counts and exposure times for different occupational groups.\n\nnorberg_tbl = Empirikos.Norberg.load_table()\nfirst(norberg_tbl, 3)\n\n3-element Vector{CSV.Row}:\n (OccGroup = 1, Exposure = 3349.02, Death = 16)\n (OccGroup = 2, Exposure = 1394.0, Death = 5)\n (OccGroup = 3, Exposure = 479.81, Death = 0)\n\n\nWe convert the data to PoissonSample objects. Each sample captures both the count (death) and the exposure time:\n\nnorberg_Zs = Empirikos.PoissonSample.(\n    norberg_tbl.Death, norberg_tbl.Exposure ./ 344);\n\nLet’s examine the range of claim rates:\n\nextrema(response.(norberg_Zs) ./ nuisance_parameter.(norberg_Zs))\n\n(0.0, 8.888314708352173)\n\n\nAnd check how many groups had zero claims:\n\nsum(response.(norberg_Zs) .== 0) # how many zeros in the samples?\n\n23\n\n\nNow we fit the NPMLE with a finer grid of 1000 points:\n\nnorberg_npmle = fit(NPMLE(DiscretePriorClass(), quiet_hypatia),\n    norberg_Zs; prior_grid_size = 1000);\n\nIn REBayes, this would be accomplished with the Pmix function with exposure arguments, but our approach provides a unified interface with the type system handling the exposure information.\nLet’s visualize the results:\n\nθs = support(norberg_npmle.prior)\ngs = probs(norberg_npmle.prior)\n\nleft = plot(θs, gs, yguide = L\"g(\\theta)\",\n    seriestype = :sticks, linewidth = 2)\nright = plot(θs, gs .^ (1/3), yguide = L\"g(\\theta)^{1/3}\",\n    seriestype = :sticks, linewidth = 2)\n\nplot(left, right, xguide = L\"\\theta\", size = (690, 270),\n    left_margin = 3Plots.mm, bottom_margin = 4Plots.mm)\n\n\n\n\n\n\nFigure 9.3: Estimated risk distribution for insurance claims data. Left: Original scale. Right: Cube-root transformed to better visualize smaller masses.\n\n\n\n\nThe left panel shows the estimated risk distribution, while the right panel shows the cube-root transformation to better visualize smaller masses. Similar to the REBayes analysis, we can see evidence of groups with particularly high risk (around θ=8), which would be difficult to capture with a parametric approach.\nFinally, we compute the posterior means for each group:\n\nnorberg_postmean_npmle = PosteriorMean.(norberg_Zs).(norberg_npmle.prior)\nfirst(norberg_postmean_npmle, 5)\n\n5-element Vector{Float64}:\n 1.5110994876387729\n 1.1475661930790386\n 0.890811904326587\n 1.1226967555551801\n 1.134166439504059\n\n\nThese values represent the empirical Bayes credibility estimates for each occupation group’s risk factor. In insurance terminology, these would be used to set premiums that reflect both the overall portfolio patterns and each group’s specific experience.\n\n# Display the mean posterior estimate \nmean(norberg_postmean_npmle)\n\n1.1450391003632623\n\n\nThis mean value represents the overall risk level across all occupational groups after empirical Bayes adjustment.\n\n\n\n\nKoenker, Roger, and Jiaying Gu. 2017. “REBayes: An R Package for Empirical Bayes Mixture Methods.” Journal of Statistical Software 82 (8): 1–26. https://doi.org/10.18637/jss.v082.i08.",
     "crumbs": [
       "Vignettes",
-      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Empirikos.jl: Reproducing REBayes Examples</span>"
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Empirikos.jl: Reproducing REBayes Examples</span>"
     ]
   },
   {
@@ -726,10 +957,10 @@
     "href": "vignettes/prostate.html",
     "title": "Identifying genes associated with prostate cancer",
     "section": "",
-    "text": "Setup and data\nThe prostate dataset of Singh et al. (2002) consists of gene expression measurements for 6033 genes in 50 men with prostate cancer and 52 healthy men. It was analyzed by Efron (2012) and is by now a classic dataset for illustrating empirical Bayes methods. For each gene, a two-sample t-statistic is transformed to a z-score \\(Z_i\\), and we assume that \\(Z_i \\sim \\mathrm{N}(\\mu_i, 1)\\), where \\(\\mu_i\\) is the standardized effect size.\nThis vignette follows the analysis in Ignatiadis and Wager (2022). We form confidence intervals for the posterior mean \\(E[\\mu \\mid Z=z]\\) and for the probability of a nonnegative effect, \\(P[\\mu \\geq 0 \\mid Z=z]\\).\nusing Distributions\nusing Empirikos\nusing Hypatia\nusing IntervalSets\nusing JuMP\nusing LaTeXStrings\nusing Plots\n\ngr(fmt = :svg)\ntheme(:default;\n      background_color_legend = :transparent,\n      foreground_color_legend = :transparent,\n      grid = nothing,\n      frame = :box,\n      size = (480, 330))\n\nquiet_hypatia = optimizer_with_attributes(\n    Hypatia.Optimizer, \"verbose\" =&gt; false)\nZs = Prostate.ebayes_samples()\nfirst(Zs, 3)\n\n3-element Vector{StandardNormalSample{Float64}}:\n N(1.47236666651029; μ, σ=1.0)\n N(3.57291516191986; μ, σ=1.0)\n N(-0.0277536813375331; μ, σ=1.0)",
+    "text": "Setup and data\nThe prostate dataset of Singh et al. (2002) consists of gene expression measurements for 6033 genes in 52 men with prostate cancer and 50 healthy men. It was analyzed by Efron (2012) and is by now a classic dataset for illustrating empirical Bayes methods. For each gene, a two-sample t-statistic is transformed to a z-score \\(Z_i\\), and we assume that \\(Z_i \\sim \\mathrm{N}(\\mu_i, 1)\\), where \\(\\mu_i\\) is the standardized effect size.\nThis vignette follows the analysis in Ignatiadis and Wager (2022). We form confidence intervals for the posterior mean \\(E[\\mu \\mid Z=z]\\) and for the probability of a nonnegative effect, \\(P[\\mu \\geq 0 \\mid Z=z]\\).\nusing Distributions\nusing Empirikos\nusing Hypatia\nusing IntervalSets\nusing JuMP\nusing LaTeXStrings\nusing Plots\n\ngr(fmt = :svg)\ntheme(:default;\n      background_color_legend = :transparent,\n      foreground_color_legend = :transparent,\n      grid = nothing,\n      frame = :box,\n      size = (480, 330))\n\nquiet_hypatia = optimizer_with_attributes(\n    Hypatia.Optimizer, \"verbose\" =&gt; false)\nZs = Prostate.ebayes_samples()\nfirst(Zs, 3)\n\n3-element Vector{StandardNormalSample{Float64}}:\n N(1.47236666651029; μ, σ=1.0)\n N(3.57291516191986; μ, σ=1.0)\n N(-0.0277536813375331; μ, σ=1.0)",
     "crumbs": [
       "Vignettes",
-      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Identifying genes associated with prostate cancer</span>"
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Identifying genes associated with prostate cancer</span>"
     ]
   },
   {
@@ -737,10 +968,10 @@
     "href": "vignettes/prostate.html#marginal-distribution-of-the-z-scores",
     "title": "Identifying genes associated with prostate cancer",
     "section": "Marginal distribution of the z-scores",
-    "text": "Marginal distribution of the z-scores\nThe confidence intervals below start from an F-localization, that is, a set of distributions that contains the marginal distribution of the z-scores with high probability. We use two of them.\n\nDKW-F-Localization\nThe first is a band around the empirical distribution function.\n\ndkw_floc = DvoretzkyKieferWolfowitz(0.05)\nfitted_dkw = fit(dkw_floc, Zs)\n\nplot(fitted_dkw, label = \"DKW band\",\n    xguide = L\"z\", yguide = L\"\\widehat{F}_n(z)\")\n\n\n\n\n\n\nFigure 9.1: DKW band for the distribution function of the z-scores.\n\n\n\n\n\n\nKDE-F-Localization\nThe second is a band around a kernel density estimate, between the two dotted lines.\n\nkde_floc = Empirikos.InfinityNormDensityBand(α = 0.05)\nfitted_kde = fit(kde_floc, Zs)\n\nhistogram(response.(Zs), bins = 50, normalize = true,\n    label = \"Histogram\", fillcolor = :lightgray, linecolor = :white)\nplot!(fitted_kde, label = \"KDE band\", xlims = (-4.5, 4.5),\n    xguide = L\"z\", yguide = L\"\\widehat{f}_n(z)\")\nvline!([fitted_kde.a_min, fitted_kde.a_max],\n    linestyle = :dot, label = nothing, color = :gray)\n\n\n\n\n\n\nFigure 9.2: Band for the density of the z-scores.",
+    "text": "Marginal distribution of the z-scores\nThe confidence intervals below start from an F-localization, that is, a set of distributions that contains the marginal distribution of the z-scores with high probability. We use two of them.\n\nDKW-F-Localization\nThe first is a band around the empirical distribution function.\n\ndkw_floc = DvoretzkyKieferWolfowitz(0.05)\nfitted_dkw = fit(dkw_floc, Zs)\n\nplot(fitted_dkw, label = \"DKW band\",\n    xguide = L\"z\", yguide = L\"\\widehat{F}_n(z)\")\n\n\n\n\n\n\nFigure 10.1: DKW band for the distribution function of the z-scores.\n\n\n\n\n\n\nKDE-F-Localization\nThe second is a band around a kernel density estimate, between the two dotted lines.\n\nkde_floc = Empirikos.InfinityNormDensityBand(α = 0.05)\nfitted_kde = fit(kde_floc, Zs)\n\nhistogram(response.(Zs), bins = 50, normalize = true,\n    label = \"Histogram\", fillcolor = :lightgray, linecolor = :white)\nplot!(fitted_kde, label = \"KDE band\", xlims = (-4.5, 4.5),\n    xguide = L\"z\", yguide = L\"\\widehat{f}_n(z)\")\nvline!([fitted_kde.a_min, fitted_kde.a_max],\n    linestyle = :dot, label = nothing, color = :gray)\n\n\n\n\n\n\nFigure 10.2: Band for the density of the z-scores.",
     "crumbs": [
       "Vignettes",
-      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Identifying genes associated with prostate cancer</span>"
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Identifying genes associated with prostate cancer</span>"
     ]
   },
   {
@@ -748,10 +979,10 @@
     "href": "vignettes/prostate.html#confidence-intervals",
     "title": "Identifying genes associated with prostate cancer",
     "section": "Confidence intervals",
-    "text": "Confidence intervals\nWe consider two classes of priors: mixtures of normal distributions with standard deviation 0.25 and different locations, and mixtures of normal distributions centered at 0 with different scales.\n\nlocation_mixtures = MixturePriorClass(Normal.(-3:0.05:3, 0.25))\nscale_mixtures = Empirikos.autoconvexclass(\n    GaussianScaleMixtureClass(), Zs; :grid_scaling =&gt; 1.1)\n\nFor each class we compute three types of 95% confidence intervals. F-localization intervals, based on either of the two bands, hold simultaneously over all estimands. AMARI intervals hold for one estimand at a time and are often shorter.\n\ndkw_method(convexclass) = FLocalizationInterval(;\n    flocalization = dkw_floc, convexclass, solver = quiet_hypatia)\n\nkde_method(convexclass) = FLocalizationInterval(;\n    flocalization = kde_floc, convexclass, solver = quiet_hypatia)\n\namari_method(convexclass) = AMARI(;\n    flocalization = Empirikos.InfinityNormDensityBand(α = 0.01),\n    discretizer = Empirikos.RealLineDiscretizer{:open,:closed}(-3:0.01:3),\n    convexclass, solver = quiet_hypatia)\n\nThe following function computes the intervals and plots them.\n\nts = -3:0.25:3\n\nfunction plot_intervals(convexclass, targets; kwargs...)\n    kde_cis = confint(kde_method(convexclass), targets, Zs)\n    dkw_cis = confint(dkw_method(convexclass), targets, Zs)\n    amari_cis = confint(amari_method(convexclass), targets, Zs)\n\n    plot(ts, kde_cis, label = \"KDE-F-Loc\",\n        fillcolor = :darkorange, fillalpha = 0.5)\n    plot!(ts, dkw_cis, label = \"DKW-F-Loc\",\n        show_ribbon = false, color = :black)\n    plot!(ts, amari_cis, label = \"AMARI\",\n        show_ribbon = true, fillcolor = :blue, fillalpha = 0.4)\n    plot!(; xguide = L\"z\", kwargs...)\nend\n\n\nPosterior mean\n\nposterior_means = PosteriorMean.(StandardNormalSample.(ts))\n\n\nplot_intervals(location_mixtures, posterior_means;\n    ylims = (-2.55, 2.55), yguide = L\"E[\\mu \\mid Z=z]\")\nplot!(ts, ts, linestyle = :dot, label = nothing, color = :gray)\n\n\n\n\n\n\nFigure 9.3: Posterior mean, location mixtures. The dotted line is the identity.\n\n\n\n\n\nplot_intervals(scale_mixtures, posterior_means;\n    ylims = (-2.55, 2.55), yguide = L\"E[\\mu \\mid Z=z]\")\nplot!(ts, ts, linestyle = :dot, label = nothing, color = :gray)\n\n\n\n\n\n\nFigure 9.4: Posterior mean, scale mixtures. The dotted line is the identity.\n\n\n\n\n\n\nProbability of a nonnegative effect\n\nnonnegative_probabilities = Empirikos.PosteriorProbability.(\n    StandardNormalSample.(ts), Ref(Interval(0, Inf)))\n\n\nplot_intervals(location_mixtures, nonnegative_probabilities;\n    ylims = (0, 1), yguide = L\"P[\\mu \\geq 0 \\mid Z=z]\")\nhline!([0.5], linestyle = :dot, label = nothing, color = :gray)\n\n\n\n\n\n\nFigure 9.5: Probability of a nonnegative effect, location mixtures.\n\n\n\n\n\nplot_intervals(scale_mixtures, nonnegative_probabilities;\n    ylims = (0, 1), yguide = L\"P[\\mu \\geq 0 \\mid Z=z]\")\nhline!([0.5], linestyle = :dot, label = nothing, color = :gray)\n\n\n\n\n\n\nFigure 9.6: Probability of a nonnegative effect, scale mixtures.\n\n\n\n\n\n\n\n\nEfron, Bradley. 2012. Large-Scale Inference: Empirical Bayes Methods for Estimation, Testing, and Prediction. Cambridge University Press. https://doi.org/10.1017/CBO9780511761362.\n\n\nIgnatiadis, Nikolaos, and Stefan Wager. 2022. “Confidence Intervals for Nonparametric Empirical Bayes Analysis (with Discussion and a Rejoinder by the Authors).” Journal of the American Statistical Association 117 (539): 1149–66. https://doi.org/10.1080/01621459.2021.2008403.\n\n\nSingh, Dinesh, Phillip G. Febbo, Kenneth Ross, et al. 2002. “Gene Expression Correlates of Clinical Prostate Cancer Behavior.” Cancer Cell 1 (2): 203–9. https://doi.org/10.1016/S1535-6108(02)00030-2.",
+    "text": "Confidence intervals\nWe consider two classes of priors: mixtures of normal distributions with standard deviation 0.25 and different locations, and mixtures of normal distributions centered at 0 with different scales.\n\nlocation_mixtures = MixturePriorClass(Normal.(-3:0.05:3, 0.25))\nscale_mixtures = Empirikos.autoconvexclass(\n    GaussianScaleMixtureClass(), Zs; :grid_scaling =&gt; 1.1)\n\nFor each class we compute three types of 95% confidence intervals. F-localization intervals, based on either of the two bands, hold simultaneously over all estimands. AMARI intervals hold for one estimand at a time and are often shorter.\n\ndkw_method(convexclass) = FLocalizationInterval(;\n    flocalization = dkw_floc, convexclass, solver = quiet_hypatia)\n\nkde_method(convexclass) = FLocalizationInterval(;\n    flocalization = kde_floc, convexclass, solver = quiet_hypatia)\n\namari_method(convexclass) = AMARI(;\n    flocalization = Empirikos.InfinityNormDensityBand(α = 0.01),\n    discretizer = Empirikos.RealLineDiscretizer{:open,:closed}(-3:0.01:3),\n    convexclass, solver = quiet_hypatia)\n\nThe following function computes the intervals and plots them.\n\nts = -3:0.25:3\n\nfunction plot_intervals(convexclass, targets; kwargs...)\n    kde_cis = confint(kde_method(convexclass), targets, Zs)\n    dkw_cis = confint(dkw_method(convexclass), targets, Zs)\n    amari_cis = confint(amari_method(convexclass), targets, Zs)\n\n    plot(ts, kde_cis, label = \"KDE-F-Loc\",\n        fillcolor = :darkorange, fillalpha = 0.5)\n    plot!(ts, dkw_cis, label = \"DKW-F-Loc\",\n        show_ribbon = false, color = :black)\n    plot!(ts, amari_cis, label = \"AMARI\",\n        show_ribbon = true, fillcolor = :blue, fillalpha = 0.4)\n    plot!(; xguide = L\"z\", kwargs...)\nend\n\n\nPosterior mean\n\nposterior_means = PosteriorMean.(StandardNormalSample.(ts))\n\n\nplot_intervals(location_mixtures, posterior_means;\n    ylims = (-2.55, 2.55), yguide = L\"E[\\mu \\mid Z=z]\")\nplot!(ts, ts, linestyle = :dot, label = nothing, color = :gray)\n\n\n\n\n\n\nFigure 10.3: Posterior mean, location mixtures. The dotted line is the identity.\n\n\n\n\n\nplot_intervals(scale_mixtures, posterior_means;\n    ylims = (-2.55, 2.55), yguide = L\"E[\\mu \\mid Z=z]\")\nplot!(ts, ts, linestyle = :dot, label = nothing, color = :gray)\n\n\n\n\n\n\nFigure 10.4: Posterior mean, scale mixtures. The dotted line is the identity.\n\n\n\n\n\n\nProbability of a nonnegative effect\n\nnonnegative_probabilities = Empirikos.PosteriorProbability.(\n    StandardNormalSample.(ts), Ref(Interval(0, Inf)))\n\n\nplot_intervals(location_mixtures, nonnegative_probabilities;\n    ylims = (0, 1), yguide = L\"P[\\mu \\geq 0 \\mid Z=z]\")\nhline!([0.5], linestyle = :dot, label = nothing, color = :gray)\n\n\n\n\n\n\nFigure 10.5: Probability of a nonnegative effect, location mixtures.\n\n\n\n\n\nplot_intervals(scale_mixtures, nonnegative_probabilities;\n    ylims = (0, 1), yguide = L\"P[\\mu \\geq 0 \\mid Z=z]\")\nhline!([0.5], linestyle = :dot, label = nothing, color = :gray)\n\n\n\n\n\n\nFigure 10.6: Probability of a nonnegative effect, scale mixtures.\n\n\n\n\n\n\n\n\nEfron, Bradley. 2012. Large-Scale Inference: Empirical Bayes Methods for Estimation, Testing, and Prediction. Cambridge University Press. https://doi.org/10.1017/CBO9780511761362.\n\n\nIgnatiadis, Nikolaos, and Stefan Wager. 2022. “Confidence Intervals for Nonparametric Empirical Bayes Analysis (with Discussion and a Rejoinder by the Authors).” Journal of the American Statistical Association 117 (539): 1149–66. https://doi.org/10.1080/01621459.2021.2008403.\n\n\nSingh, Dinesh, Phillip G. Febbo, Kenneth Ross, et al. 2002. “Gene Expression Correlates of Clinical Prostate Cancer Behavior.” Cancer Cell 1 (2): 203–9. https://doi.org/10.1016/S1535-6108(02)00030-2.",
     "crumbs": [
       "Vignettes",
-      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Identifying genes associated with prostate cancer</span>"
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Identifying genes associated with prostate cancer</span>"
     ]
   }
 ]
