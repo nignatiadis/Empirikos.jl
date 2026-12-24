@@ -230,7 +230,7 @@ end
 
 Type representing the family of mixtures of Gaussians with mean `0` and standard deviations
 equal to `σs`. `GaussianScaleMixtureClass(σs)` represents the same class of distributions
-as `MixturePriorClass.(Normal.(0, σs))`
+as `MixturePriorClass.(Normal.(0, σs))`. If `σs` contains 0, the priors may have a point mass at 0.
 
 ```jldoctest
 julia> gcal = GaussianScaleMixtureClass([1.0,2.0])
