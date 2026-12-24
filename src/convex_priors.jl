@@ -89,6 +89,9 @@ of `support`, i.e., it represents all `DiscreteNonParametric` distributions with
 
 Note that `DiscretePriorClass(support)(probs) == DiscreteNonParametric(support, probs)`.
 
+If the parameter is a vector, then `support` is an array of vectors, e.g., `[[μ₁, μ₂] for μ₁ in -3:0.1:3, μ₂ in -3:0.1:3]`,
+and the priors are mixtures of `Dirac` distributions.
+
 # Examples
 ```jldoctest
 julia> gcal = DiscretePriorClass([0,0.5,1.0])
@@ -110,7 +113,12 @@ function (convexclass::DiscretePriorClass)(p::AbstractVector{<:Real})
     DiscreteNonParametric(support(convexclass), fix_πs(p))
 end
 
-Distributions.components(convexclass::DiscretePriorClass) = Dirac.(support(convexclass))
+# A `DiscreteNonParametric` can only be supported on numbers, so for vectors we use a mixture of point masses.
+function (convexclass::DiscretePriorClass{<:AbstractArray{<:AbstractVector}})(p::AbstractVector{<:Real})
+    MixtureModel(components(convexclass), fix_πs(p))
+end
+
+Distributions.components(convexclass::DiscretePriorClass) = vec(Dirac.(support(convexclass)))
 
 function Base.show(io::IO, gcal::DiscretePriorClass)
     print(io, "DiscretePriorClass | support = ")

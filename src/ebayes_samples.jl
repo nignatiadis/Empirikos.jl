@@ -112,7 +112,7 @@ loglikelihood(Z::EBayesSample, prior::Distribution) =
 
 
 function loglikelihood(Zs::AbstractVector{<:EBayesSample}, prior)
-    sum(loglikelihood.(Zs, prior))
+    sum(loglikelihood.(Zs, Ref(prior)))
 end
 
 """
@@ -219,7 +219,7 @@ function skedasticity(Zs_summary::MultinomialSummary)
 end
 
 function loglikelihood(mult::MultinomialSummary, prior)
-    sum(mult.store .* loglikelihood.(keys(mult.store), prior))
+    sum(mult.store .* loglikelihood.(keys(mult.store), Ref(prior)))
 end
 
 
