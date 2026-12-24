@@ -154,6 +154,29 @@ for targets in (mixed_targets, reverse(mixed_targets))
 end
 
 
+# Posterior variance: the upper end is the largest variance over all priors in the F-localization.
+# We compare with mixtures of the priors that maximize E[(μ - c)² | Z] for different c.
+variance_Z = StandardNormalSample(2.5)
+floc_interval_variance = FLocalizationInterval(;
+    flocalization = fit(DvoretzkyKieferWolfowitz(0.05), summarize(Zs_standard)),
+    solver = () -> Hypatia.Optimizer(; verbose = false),
+    convexclass = DiscretePriorClass(-4:0.25:4),
+    n_bisection = 50,
+)
+variance_ci = confint(floc_interval_variance, PosteriorVariance(variance_Z))
+mean_ci = confint(floc_interval_variance, PosteriorMean(variance_Z))
+second_moment_targets = Empirikos.PosteriorSecondMoment.(variance_Z, range(mean_ci.lower, mean_ci.upper; length = 50))
+extreme_priors = [fit(floc_interval_variance, target).g2 for target in second_moment_targets]
+largest_variance = maximum(
+    PosteriorVariance(variance_Z)(DiscreteNonParametric(support(G), λ * probs(G) + (1 - λ) * probs(H)))
+    for G in extreme_priors, H in extreme_priors, λ in 0:0.05:1
+)
+
+@test largest_variance <= variance_ci.upper + 1e-4
+@test largest_variance ≈ variance_ci.upper rtol = 0.02
+@test variance_ci.upper ≈ minimum(ci.upper for ci in confint(floc_interval_variance, second_moment_targets)) atol = 1e-6
+
+
 # Intervals are nested for larger level.
 
 gauss_loc_01 =
