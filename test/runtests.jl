@@ -23,9 +23,13 @@ using Random
     include("test_ci_tools.jl")
 end
 
-#@testset "Dict function" begin
-#    include("test_dict_function.jl")
-#end
+@testset "Summaries" begin
+    include("test_summaries.jl")
+end
+
+@testset "Data-based prior classes" begin
+    include("test_autoconvexclass.jl")
+end
 
 @testset "Datasets" begin
     include("test_datasets.jl")

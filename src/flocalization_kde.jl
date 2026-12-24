@@ -456,8 +456,6 @@ function Empirikos.flocalization_constraint!(
     prior::Empirikos.PriorVariable,
 )
 
-    @show
-
     C∞ = ctband.C∞
     _midpoints = ctband.midpoints
     _density_values = ctband.estimated_density

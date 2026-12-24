@@ -140,7 +140,7 @@ end
     AMARI(convexclass::Empirikos.ConvexPriorClass,
           flocalization::Empirikos.FLocalization,
           solver,
-          plugin_G = KolmogorovSmirnovMinimumDistance(convexclass, solver))
+          plugin_G = NPMLE(convexclass, solver))
 
 Affine Minimax Anderson-Rubin intervals for empirical Bayes estimands.
 Here `flocalization` is a  pilot [`Empirikos.FLocalization`](@ref), `convexclass` is

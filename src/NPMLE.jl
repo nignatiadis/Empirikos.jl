@@ -11,17 +11,16 @@ in the `convexclass` ``\\mathcal{G}``, estimate ``G`` by Nonparametric Maximum L
 where ``f_{i,G}(z) = \\int p_i(z \\mid \\mu) dG(\\mu)`` is the marginal density of the ``i``-th sample.
 The optimization is conducted by a JuMP compatible `solver`.
 
+If `convexclass` does not specify a grid, e.g., `DiscretePriorClass()`, then the grid is chosen based on the data.
+Options for this choice are passed to `fit`, e.g., `fit(NPMLE(DiscretePriorClass(), solver), Zs; prior_grid_size = 1000)`.
+
 With `solver = Hypatia.Optimizer`, a faster formulation specific to Hypatia is used. To solve the
 same problem with the formulation used for all other solvers, pass `() -> Hypatia.Optimizer()`.
 """
-struct NPMLE{C, S} <: ConvexMinimumDistanceMethod
+Base.@kwdef struct NPMLE{C, S} <: ConvexMinimumDistanceMethod
     convexclass::C
     solver::S
-    kwargs::Any
 end
-
-NPMLE(convexclass, solver; kwargs...) = NPMLE(convexclass, solver, kwargs)
-NPMLE(;convexclass, solver, kwargs...) = NPMLE(convexclass, solver; kwargs)
 
 function Base.show(io::IO, npmle::NPMLE)
     print(io, "NPMLE with ")

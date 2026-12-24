@@ -24,7 +24,10 @@ using Pkg
 Pkg.add("Empirikos")
 ```
 
-For some of its functionality, this package requires a convex programming solver. The requirement for such a solver is that it can solve second order conic programs (SOCP), that it returns the dual variables associated with the SOCP constraints and that it is [supported by JuMP.jl](https://jump.dev/JuMP.jl/dev/installation/#Supported-solvers). We recommend using the [MOSEK](https://www.mosek.com/) solver through the [MosekTools.jl](https://github.com/jump-dev/MosekTools.jl) package. MOSEK is a commercial solver, but provides free academic licenses. An open-source alternative is [Hypatia.jl](https://github.com/chriscoey/Hypatia.jl).
+For some of its functionality, this package requires a convex programming solver [supported by JuMP.jl](https://jump.dev/JuMP.jl/stable/installation/#Supported-solvers). We recommend one of the following:
+
+* [Hypatia.jl](https://github.com/jump-dev/Hypatia.jl) is open-source and written in Julia. This package includes faster formulations for it.
+* [MOSEK](https://www.mosek.com/), through [MosekTools.jl](https://github.com/jump-dev/MosekTools.jl), is a commercial solver with free academic licenses.
 
 
 ::: {.callout-note}
@@ -42,6 +45,7 @@ Specialized code (using Julia's multiple dispatch) can be easily added to more e
 
 * [REBayes](https://cran.r-project.org/web/packages/REBayes/index.html)  [@koenker2017rebayes]
 * [Ashr](https://cran.r-project.org/web/packages/ashr/index.html)  [@stephens2016false]
+* [ebnm](https://cran.r-project.org/web/packages/ebnm/index.html)  [@willwerscheid2025ebnm]
 * [DeconvolveR](https://cran.r-project.org/web/packages/deconvolveR/index.html)  [@narasimhan2020deconvolver]
 * [EbayesThresh](https://cran.r-project.org/web/packages/EbayesThresh/index.html)  [@johnstone2005ebayesthresh]
 
@@ -51,6 +55,5 @@ Specialized code (using Julia's multiple dispatch) can be easily added to more e
 
 ## References
 
-```@bibliography
-```
-
+::: {#refs}
+:::

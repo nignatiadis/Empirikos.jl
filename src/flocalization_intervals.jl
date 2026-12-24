@@ -111,6 +111,9 @@ function StatsBase.fit(method::FLocalizationInterval{<:Empirikos.FittedFLocaliza
     StatsBase.fit(method, target, opt)
 end
 
+# The optimization model can only be reused for a target of the same kind (posterior or linear).
+StatsBase.fit(method::FittedFLocalizationInterval, target::EBayesTarget) = StatsBase.fit(method.method, target)
+
 function StatsBase.fit(method::FittedFLocalizationInterval{<:Empirikos.AbstractPosteriorTarget},
     target::Empirikos.AbstractPosteriorTarget)
     opt = isnothing(method.method.optimization_method) ? default_floc_optimization_method(method.method.flocalization) : method.method.optimization_method
@@ -288,7 +291,7 @@ function StatsBase.fit(method::FLocalizationInterval{<:Empirikos.FittedFLocaliza
 end
 
 
-function StatsBase.fit(method::FittedFLocalizationInterval{<:Empirikos.PosteriorVariance},
+function StatsBase.fit(method::FittedFLocalizationInterval{<:Empirikos.AbstractPosteriorTarget},
     target::Empirikos.PosteriorVariance)
     # TODO: Cache results here too
     StatsBase.fit(method.method, target)
@@ -377,12 +380,13 @@ function confint(
 end
 
 
-# Many targets: the fitted F-localization and the optimization model are shared by all of them.
+# Many targets: the fitted F-localization and the optimization model are reused where possible.
 function confint(floc::FLocalizationInterval, targets::AbstractArray{<:EBayesTarget}, args...; kwargs...)
     _fit = StatsBase.fit(floc, targets[1], args...)
     cis = [confint(_fit; kwargs...)]
     for target in targets[2:end]
-        push!(cis, confint(_fit, target; kwargs...))
+        _fit = StatsBase.fit(_fit, target)
+        push!(cis, confint(_fit; kwargs...))
     end
     reshape(cis, size(targets))
 end
