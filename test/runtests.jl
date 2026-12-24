@@ -35,6 +35,10 @@ end
     include("test_datasets.jl")
 end
 
+@testset "Test truncated" begin
+    include("test_truncated.jl")
+end
+
 @testset "EBayes Intervals" begin
     include("test_intervals.jl")
 end
