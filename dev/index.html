@@ -500,13 +500,17 @@ window.Quarto = {
 <p>Consider <span class="math inline">\(n\)</span> independent samples <span class="math inline">\(Z_i\)</span> drawn from the following hierarchical model <span class="math display">\[
 \mu_i \sim G, \ \ Z_i \sim p_i(\cdot \mid \mu_i).
 \]</span> Here <span class="math inline">\(G\)</span> is the unknown prior (effect size distribution) and <span class="math inline">\(p_i(\cdot \mid \mu_i),i=1,\dotsc,n\)</span> are known likelihood functions.</p>
-<p>This package provides a unified framework for estimation and inference under the above setting, which is known as the empirical Bayes problem <span class="citation" data-cites="robbins1956empirical">(<a href="#ref-robbins1956empirical" role="doc-biblioref">Robbins 1956</a>)</span>.</p>
+<p>This package provides a unified framework for estimation and inference under the above setting, which is known as the empirical Bayes problem <span class="citation" data-cites="robbins1956empirical">(<a href="index.html#ref-robbins1956empirical" role="doc-biblioref">Robbins 1956</a>)</span>.</p>
 <section id="installation" class="level2">
 <h2 class="anchored" data-anchor-id="installation">Installation</h2>
 <p>The package is available from the Julia registry. It may be installed on Julia version 1.10 as follows:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">Pkg</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">Pkg</span>.<span class="fu">add</span>(<span class="st">"Empirikos"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>For some of its functionality, this package requires a convex programming solver. The requirement for such a solver is that it can solve second order conic programs (SOCP), that it returns the dual variables associated with the SOCP constraints and that it is <a href="https://jump.dev/JuMP.jl/dev/installation/#Supported-solvers">supported by JuMP.jl</a>. We recommend using the <a href="https://www.mosek.com/">MOSEK</a> solver through the <a href="https://github.com/jump-dev/MosekTools.jl">MosekTools.jl</a> package. MOSEK is a commercial solver, but provides free academic licenses. An open-source alternative is <a href="https://github.com/chriscoey/Hypatia.jl">Hypatia.jl</a>.</p>
+<p>For some of its functionality, this package requires a convex programming solver <a href="https://jump.dev/JuMP.jl/stable/installation/#Supported-solvers">supported by JuMP.jl</a>. We recommend one of the following:</p>
+<ul>
+<li><a href="https://github.com/jump-dev/Hypatia.jl">Hypatia.jl</a> is open-source and written in Julia. This package includes faster formulations for it.</li>
+<li><a href="https://www.mosek.com/">MOSEK</a>, through <a href="https://github.com/jump-dev/MosekTools.jl">MosekTools.jl</a>, is a commercial solver with free academic licenses.</li>
+</ul>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -526,10 +530,11 @@ window.Quarto = {
 <section id="in-r" class="level3">
 <h3 class="anchored" data-anchor-id="in-r">In R:</h3>
 <ul>
-<li><a href="https://cran.r-project.org/web/packages/REBayes/index.html">REBayes</a> <span class="citation" data-cites="koenker2017rebayes">(<a href="#ref-koenker2017rebayes" role="doc-biblioref">Koenker and Gu 2017</a>)</span></li>
-<li><a href="https://cran.r-project.org/web/packages/ashr/index.html">Ashr</a> <span class="citation" data-cites="stephens2016false">(<a href="#ref-stephens2016false" role="doc-biblioref">Stephens 2016</a>)</span></li>
-<li><a href="https://cran.r-project.org/web/packages/deconvolveR/index.html">DeconvolveR</a> <span class="citation" data-cites="narasimhan2020deconvolver">(<a href="#ref-narasimhan2020deconvolver" role="doc-biblioref">Narasimhan and Efron 2020</a>)</span></li>
-<li><a href="https://cran.r-project.org/web/packages/EbayesThresh/index.html">EbayesThresh</a> <span class="citation" data-cites="johnstone2005ebayesthresh">(<a href="#ref-johnstone2005ebayesthresh" role="doc-biblioref">Johnstone and Silverman 2005</a>)</span></li>
+<li><a href="https://cran.r-project.org/web/packages/REBayes/index.html">REBayes</a> <span class="citation" data-cites="koenker2017rebayes">(<a href="index.html#ref-koenker2017rebayes" role="doc-biblioref">Koenker and Gu 2017</a>)</span></li>
+<li><a href="https://cran.r-project.org/web/packages/ashr/index.html">Ashr</a> <span class="citation" data-cites="stephens2016false">(<a href="index.html#ref-stephens2016false" role="doc-biblioref">Stephens 2016</a>)</span></li>
+<li><a href="https://cran.r-project.org/web/packages/ebnm/index.html">ebnm</a> <span class="citation" data-cites="willwerscheid2025ebnm">(<a href="index.html#ref-willwerscheid2025ebnm" role="doc-biblioref">Willwerscheid et al. 2025</a>)</span></li>
+<li><a href="https://cran.r-project.org/web/packages/deconvolveR/index.html">DeconvolveR</a> <span class="citation" data-cites="narasimhan2020deconvolver">(<a href="index.html#ref-narasimhan2020deconvolver" role="doc-biblioref">Narasimhan and Efron 2020</a>)</span></li>
+<li><a href="https://cran.r-project.org/web/packages/EbayesThresh/index.html">EbayesThresh</a> <span class="citation" data-cites="johnstone2005ebayesthresh">(<a href="index.html#ref-johnstone2005ebayesthresh" role="doc-biblioref">Johnstone and Silverman 2005</a>)</span></li>
 </ul>
 </section>
 <section id="in-julia" class="level3">
@@ -541,26 +546,60 @@ window.Quarto = {
 </section>
 <section id="references" class="level2">
 <h2 class="anchored" data-anchor-id="references">References</h2>
-<pre class="@bibliography"><code></code></pre>
-
-
 <div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-efron2012large" class="csl-entry" role="listitem">
+Efron, Bradley. 2012. <em>Large-Scale Inference: Empirical
+<span>Bayes</span> Methods for Estimation, Testing, and Prediction</em>.
+Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511761362">https://doi.org/10.1017/CBO9780511761362</a>.
+</div>
+<div id="ref-ignatiadis2022confidence" class="csl-entry" role="listitem">
+Ignatiadis, Nikolaos, and Stefan Wager. 2022. <span>“Confidence
+Intervals for Nonparametric Empirical <span>Bayes</span> Analysis (with
+Discussion and a Rejoinder by the Authors).”</span> <em>Journal of the
+American Statistical Association</em> 117 (539): 1149–66. <a href="https://doi.org/10.1080/01621459.2021.2008403">https://doi.org/10.1080/01621459.2021.2008403</a>.
+</div>
 <div id="ref-johnstone2005ebayesthresh" class="csl-entry" role="listitem">
-Johnstone, Iain M, and Bernard W Silverman. 2005. <span>“EbayesThresh: R and s-Plus Programs for Empirical Bayes Thresholding.”</span> <em>Journal of Statistical Software</em> 12: 1–38.
+Johnstone, Iain M, and Bernard W Silverman. 2005. <span>“EbayesThresh: R
+and s-Plus Programs for Empirical Bayes Thresholding.”</span>
+<em>Journal of Statistical Software</em> 12: 1–38.
 </div>
 <div id="ref-koenker2017rebayes" class="csl-entry" role="listitem">
-Koenker, Roger, and Jiaying Gu. 2017. <span>“<span>REBayes</span>: An <span>R</span> Package for Empirical <span>Bayes</span> Mixture Methods.”</span> <em>Journal of Statistical Software</em> 82 (8): 1–26. <a href="https://doi.org/10.18637/jss.v082.i08">https://doi.org/10.18637/jss.v082.i08</a>.
+Koenker, Roger, and Jiaying Gu. 2017. <span>“<span>REBayes</span>: An
+<span>R</span> Package for Empirical <span>Bayes</span> Mixture
+Methods.”</span> <em>Journal of Statistical Software</em> 82 (8): 1–26.
+<a href="https://doi.org/10.18637/jss.v082.i08">https://doi.org/10.18637/jss.v082.i08</a>.
 </div>
 <div id="ref-narasimhan2020deconvolver" class="csl-entry" role="listitem">
-Narasimhan, Balasubramanian, and Bradley Efron. 2020. <span>“deconvolveR: A g-Modeling Program for Deconvolution and Empirical Bayes Estimation.”</span> <em>Journal of Statistical Software</em> 94 (1): 1–20.
+Narasimhan, Balasubramanian, and Bradley Efron. 2020.
+<span>“deconvolveR: A g-Modeling Program for Deconvolution and Empirical
+Bayes Estimation.”</span> <em>Journal of Statistical Software</em> 94
+(1): 1–20.
 </div>
 <div id="ref-robbins1956empirical" class="csl-entry" role="listitem">
-Robbins, Herbert. 1956. <span>“An Empirical Bayes Approach to Statistics.”</span> <em>Proceedings of the Third Berkeley Symposium on Mathematical Statistics and Probability, Volume 1: Contributions to the Theory of Statistics</em>.
+Robbins, Herbert. 1956. <span>“An Empirical Bayes Approach to
+Statistics.”</span> <em>Proceedings of the Third Berkeley Symposium on
+Mathematical Statistics and Probability, Volume 1: Contributions to the
+Theory of Statistics</em>.
+</div>
+<div id="ref-singh2002gene" class="csl-entry" role="listitem">
+Singh, Dinesh, Phillip G. Febbo, Kenneth Ross, et al. 2002. <span>“Gene
+Expression Correlates of Clinical Prostate Cancer Behavior.”</span>
+<em>Cancer Cell</em> 1 (2): 203–9. <a href="https://doi.org/10.1016/S1535-6108(02)00030-2">https://doi.org/10.1016/S1535-6108(02)00030-2</a>.
 </div>
 <div id="ref-stephens2016false" class="csl-entry" role="listitem">
-Stephens, Matthew. 2016. <span>“False Discovery Rates: A New Deal.”</span> <em>Biostatistics</em> 18 (2): 275–94.
+Stephens, Matthew. 2016. <span>“False Discovery Rates: A New
+Deal.”</span> <em>Biostatistics</em> 18 (2): 275–94.
+</div>
+<div id="ref-willwerscheid2025ebnm" class="csl-entry" role="listitem">
+Willwerscheid, Jason, Peter Carbonetto, and Matthew Stephens. 2025.
+<span>“<span class="nocase">ebnm</span>: An <span>R</span> Package for
+Solving the Empirical <span>Bayes</span> Normal Means Problem Using a
+Variety of Prior Families.”</span> <em>Journal of Statistical
+Software</em> 114 (3). <a href="https://doi.org/10.18637/jss.v114.i03">https://doi.org/10.18637/jss.v114.i03</a>.
 </div>
 </div>
+
+
 </section>
 
 </main> <!-- /main -->

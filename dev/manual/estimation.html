@@ -515,6 +515,7 @@ window.Quarto = {
 \widehat{G}_n \in \operatorname{argmax}_{G \in \mathcal{G}}\left\{\sum_{i=1}^n \log( f_{i,G}(Z_i)) \right\},
 \]</span></p>
 <p>where <span class="math inline">\(f_{i,G}(z) = \int p_i(z \mid \mu) dG(\mu)\)</span> is the marginal density of the <span class="math inline">\(i\)</span>-th sample. The optimization is conducted by a JuMP compatible <code>solver</code>.</p>
+<p>If <code>convexclass</code> does not specify a grid, e.g., <code>DiscretePriorClass()</code>, then the grid is chosen based on the data. Options for this choice are passed to <code>fit</code>, e.g., <code>fit(NPMLE(DiscretePriorClass(), solver), Zs; prior_grid_size = 1000)</code>.</p>
 <p>With <code>solver = Hypatia.Optimizer</code>, a faster formulation specific to Hypatia is used. To solve the same problem with the formulation used for all other solvers, pass <code>() -&gt; Hypatia.Optimizer()</code>.</p>
 </div>
 </div>

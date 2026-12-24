@@ -496,7 +496,7 @@ window.Quarto = {
 </header>
 
 
-<p>The goal of this notebook is to showcase the functionality of the <code>Empirikos.jl</code> package by (partially) reproducing results shown in the <a href="https://cran.r-project.org/web/packages/REBayes/vignettes/rebayes.pdf">vignette</a> of the R package REBayes <span class="citation" data-cites="koenker2017rebayes">(<a href="#ref-koenker2017rebayes" role="doc-biblioref">Koenker and Gu 2017</a>)</span>.</p>
+<p>The goal of this notebook is to showcase the functionality of the <code>Empirikos.jl</code> package by (partially) reproducing results shown in the <a href="https://cran.r-project.org/web/packages/REBayes/vignettes/rebayes.pdf">vignette</a> of the R package REBayes <span class="citation" data-cites="koenker2017rebayes">(<a href="../index.html#ref-koenker2017rebayes" role="doc-biblioref">Koenker and Gu 2017</a>)</span>.</p>
 <div id="2" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">Empirikos</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">Distributions</span></span>
@@ -710,10 +710,10 @@ Figure&nbsp;9.3: Estimated risk distribution for insurance claims data. Left: Or
 <div class="cell-output cell-output-display" data-execution_count="1">
 <pre><code>5-element Vector{Float64}:
  1.5110994876387729
- 1.1475661930790386
+ 1.1475661930790388
  0.890811904326587
  1.1226967555551801
- 1.134166439504059</code></pre>
+ 1.1341664395040587</code></pre>
 </div>
 </div>
 <p>These values represent the empirical Bayes credibility estimates for each occupation group’s risk factor. In insurance terminology, these would be used to set premiums that reflect both the overall portfolio patterns and each group’s specific experience.</p>
@@ -727,7 +727,7 @@ Figure&nbsp;9.3: Estimated risk distribution for insurance claims data. Left: Or
 <p>This mean value represents the overall risk level across all occupational groups after empirical Bayes adjustment.</p>
 
 
-<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
 <div id="ref-koenker2017rebayes" class="csl-entry" role="listitem">
 Koenker, Roger, and Jiaying Gu. 2017. <span>“<span>REBayes</span>: An <span>R</span> Package for Empirical <span>Bayes</span> Mixture Methods.”</span> <em>Journal of Statistical Software</em> 82 (8): 1–26. <a href="https://doi.org/10.18637/jss.v082.i08">https://doi.org/10.18637/jss.v082.i08</a>.
 </div>

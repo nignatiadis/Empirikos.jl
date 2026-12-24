@@ -515,7 +515,7 @@ window.Quarto = {
 <p><code>optimization_method</code> determines how the optimization problem is solved. If <code>nothing</code>, the default optimization method of the solver is used. If <code>CharnesCooper</code>, the Charnes-Cooper transformation is used. If <code>QuasiConvexBisection</code>, a quasi-convex optimization problem is solved by bisection.</p>
 <section id="references" class="level4 unnumbered">
 <h4 class="unnumbered anchored" data-anchor-id="references">References</h4>
-<p><span class="citation" data-cites="ignatiadis2022confidence">Ignatiadis and Wager (<a href="#ref-ignatiadis2022confidence" role="doc-biblioref">2022</a>)</span></p>
+<p><span class="citation" data-cites="ignatiadis2022confidence">Ignatiadis and Wager (<a href="../index.html#ref-ignatiadis2022confidence" role="doc-biblioref">2022</a>)</span></p>
 </section>
 </div>
 </div>
@@ -535,12 +535,12 @@ window.Quarto = {
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">AMARI</span>(convexclass<span class="op">::</span><span class="dt">Empirikos.ConvexPriorClass</span>,</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>      flocalization<span class="op">::</span><span class="dt">Empirikos.FLocalization</span>,</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>      solver,</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>      plugin_G <span class="op">=</span> <span class="fu">KolmogorovSmirnovMinimumDistance</span>(convexclass, solver))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>      plugin_G <span class="op">=</span> <span class="fu">NPMLE</span>(convexclass, solver))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Affine Minimax Anderson-Rubin intervals for empirical Bayes estimands. Here <code>flocalization</code> is a pilot <a href="#Empirikos.FLocalization"><code>Empirikos.FLocalization</code></a>, <code>convexclass</code> is a <a href="#Empirikos.ConvexPriorClass"><code>Empirikos.ConvexPriorClass</code></a>, <code>solver</code> is a JuMP.jl compatible solver. <code>plugin_G</code> is a <a href="#Empirikos.EBayesMethod"><code>Empirikos.EBayesMethod</code></a> used as an initial estimate of the marginal distribution of the i.i.d. samples <span class="math inline">\(Z\)</span>.</p>
 <p>With <code>solver = Hypatia.Optimizer</code>, a faster formulation of the same optimization problems is used when the F-localization consists of linear constraints. To use the general formulation instead, pass <code>solver = () -&gt; Hypatia.Optimizer()</code>.</p>
 <section id="references-1" class="level4 unnumbered">
 <h4 class="unnumbered anchored" data-anchor-id="references-1">References</h4>
-<p><span class="citation" data-cites="ignatiadis2022confidence">Ignatiadis and Wager (<a href="#ref-ignatiadis2022confidence" role="doc-biblioref">2022</a>)</span></p>
+<p><span class="citation" data-cites="ignatiadis2022confidence">Ignatiadis and Wager (<a href="../index.html#ref-ignatiadis2022confidence" role="doc-biblioref">2022</a>)</span></p>
 </section>
 </div>
 </div>
@@ -567,7 +567,7 @@ window.Quarto = {
 </div>
 
 
-<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
 <div id="ref-ignatiadis2022confidence" class="csl-entry" role="listitem">
 Ignatiadis, Nikolaos, and Stefan Wager. 2022. <span>“Confidence Intervals for Nonparametric Empirical <span>Bayes</span> Analysis (with Discussion and a Rejoinder by the Authors).”</span> <em>Journal of the American Statistical Association</em> 117 (539): 1149–66. <a href="https://doi.org/10.1080/01621459.2021.2008403">https://doi.org/10.1080/01621459.2021.2008403</a>.
 </div>
