@@ -80,7 +80,6 @@ include("datasets/ArceoGomezCamposVasquez/ArceoGomezCamposVasquez.jl")
 
 include("datasets/Surgery/Surgery.jl")
 include("datasets/CollinsLangman/CollinsLangman.jl")
-include("datasets/CressieSeheult/CressieSeheult.jl")
 include("datasets/EfronMorrisBaseball/EfronMorrisBaseball.jl")
 include("datasets/Bichsel/Bichsel.jl")
 include("datasets/Thyrion/Thyrion.jl")

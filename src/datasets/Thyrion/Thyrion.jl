@@ -3,18 +3,17 @@ export Thyrion
 """
     Thyrion
 
-    LA ROYALE BELGE
+Number of accidents `z` in one year among 9,461 vehicles insured by La Royale Belge.
 
-    A statistic covering vehicles in the category 'Tourism and Business' and
-    belonging to the 2 lower classes of the rate, observed all during an entire year,
-    gave the following results in which:
+Reference:
 
-
+> Thyrion, P. (1960). Contribution à l'étude du bonus pour non sinistre en assurance automobile.
+> *ASTIN Bulletin*, 1(3), 142–162.
 """
 module Thyrion
 
 using CSV
-using ..Empirikos: PoissonSample, MultinomialSummary
+using ..Empirikos: PoissonSample, summarize
 
 const DATA = joinpath(@__DIR__, "thyrion.csv")
 
@@ -24,10 +23,7 @@ end
 
 function ebayes_samples()
     tbl = load_table()
-    zs = tbl.z
-    Ns = tbl.count
-    Zs_keys = PoissonSample.(zs)
-    MultinomialSummary(Zs_keys, Ns)
+    summarize(PoissonSample.(tbl.z), tbl.count)
 end
 
 end

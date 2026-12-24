@@ -1,0 +1,80 @@
+# Datasets
+
+```{julia}
+#| echo: false
+#| output: false
+using DocumenterQuarto
+using Empirikos
+```
+
+The package includes the datasets below. Each one is a module. `load_table` returns the original table,
+and `ebayes_samples` returns the data as empirical Bayes samples:
+
+```{julia}
+using Empirikos
+first(Tacks.load_table(), 3)
+```
+
+```{julia}
+first(Tacks.ebayes_samples(), 3)
+```
+
+## Poisson samples
+
+```{julia}
+#| echo: false
+#| output: asis
+for dataset in (:Bichsel, :Thyrion, :Norberg)
+    print(DocumenterQuarto.doc(Empirikos, dataset))
+end
+```
+
+## Truncated Poisson samples
+
+```{julia}
+#| echo: false
+#| output: asis
+for dataset in (:Butterfly, :Shakespeare)
+    print(DocumenterQuarto.doc(Empirikos, dataset))
+end
+```
+
+## Binomial samples
+
+```{julia}
+#| echo: false
+#| output: asis
+for dataset in (:LordCressie, :Tacks, :Surgery, :EfronMorrisBaseball)
+    print(DocumenterQuarto.doc(Empirikos, dataset))
+end
+```
+
+## Pairs of binomial samples
+
+```{julia}
+#| echo: false
+#| output: asis
+for dataset in (:BertrandMullainathan, :ArceoGomezCamposVasquez)
+    print(DocumenterQuarto.doc(Empirikos, dataset))
+end
+```
+
+## Noncentral hypergeometric samples
+
+```{julia}
+#| echo: false
+#| output: asis
+for dataset in (:CollinsLangman,)
+    print(DocumenterQuarto.doc(Empirikos, dataset))
+end
+```
+
+## Normal samples
+
+```{julia}
+#| echo: false
+#| output: asis
+for dataset in (:Prostate, :PsychologyReproducibility, :Neighborhoods)
+    print(DocumenterQuarto.doc(Empirikos, dataset))
+end
+```

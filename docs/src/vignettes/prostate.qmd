@@ -4,8 +4,8 @@ subtitle: "Confidence intervals for empirical Bayes estimands"
 format: html
 ---
 
-The prostate dataset of @singh2002gene consists of gene expression measurements for 6033 genes in 50
-men with prostate cancer and 52 healthy men. It was analyzed by @efron2012large and is by now a
+The prostate dataset of @singh2002gene consists of gene expression measurements for 6033 genes in 52
+men with prostate cancer and 50 healthy men. It was analyzed by @efron2012large and is by now a
 classic dataset for illustrating empirical Bayes methods. For each gene, a two-sample t-statistic is
 transformed to a z-score $Z_i$, and we assume that $Z_i \sim \mathrm{N}(\mu_i, 1)$, where $\mu_i$ is
 the standardized effect size.
