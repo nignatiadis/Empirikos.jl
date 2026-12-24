@@ -462,6 +462,7 @@ window.Quarto = {
   <li><a href="#noncentraltsample" id="toc-noncentraltsample" class="nav-link" data-scroll-target="#noncentraltsample"><code>NoncentralTSample</code></a></li>
   <li><a href="#noncentralhypergeometricsample" id="toc-noncentralhypergeometricsample" class="nav-link" data-scroll-target="#noncentralhypergeometricsample"><code>NonCentralHypergeometricSample</code></a></li>
   <li><a href="#bivariatebinomialsample" id="toc-bivariatebinomialsample" class="nav-link" data-scroll-target="#bivariatebinomialsample"><code>BivariateBinomialSample</code></a></li>
+  <li><a href="#multivariatenormalsample" id="toc-multivariatenormalsample" class="nav-link" data-scroll-target="#multivariatenormalsample"><code>MultivariateNormalSample</code></a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/nignatiadis/Empirikos.jl/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -884,6 +885,26 @@ Z_1 \sim \text{Binomial}(n_1, p_1),\;\; Z_2 \sim \text{Binomial}(n_2, p_2).
 \]</span></p>
 <p><span class="math inline">\((p_1, p_2)\)</span> is assumed unknown. The type above is used when the pair <span class="math inline">\((Z_1, Z_2)\)</span> is to be used for estimation or inference of <span class="math inline">\((p_1, p_2)\)</span>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">BivariateBinomialSample</span>(<span class="fu">BinomialSample</span>(<span class="fl">2</span>, <span class="fl">10</span>), <span class="fu">BinomialSample</span>(<span class="fl">5</span>, <span class="fl">10</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</section>
+<section id="multivariatenormalsample" class="level2">
+<h2 class="anchored" data-anchor-id="multivariatenormalsample"><code>MultivariateNormalSample</code></h2>
+<div class="callout callout-style-simple callout-none no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">MultivariateNormalSample</span>(Z, Σ)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>An observed vector <span class="math inline">\(Z\)</span> drawn from a multivariate Normal distribution with known covariance matrix <span class="math inline">\(\Sigma\)</span>.</p>
+<p><span class="math display">\[
+Z \sim \mathcal{N}(\mu, \Sigma)
+\]</span></p>
+<p>The vector <span class="math inline">\(\mu\)</span> is assumed unknown. The type above is used when the sample <span class="math inline">\(Z\)</span> is to be used for estimation or inference of <span class="math inline">\(\mu\)</span>.</p>
+<pre class="jldoctest"><code>julia&gt; MultivariateNormalSample([0.5, 1.0], [1.0 0.2; 0.2 2.0])
+N([0.5, 1.0]; μ, Σ=[1.0 0.2; 0.2 2.0])</code></pre>
 </div>
 </div>
 </div>
