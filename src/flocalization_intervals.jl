@@ -266,6 +266,9 @@ end
 # PosteriorVariance
 #--------------------------------------------------------------------------
 
+# Var[μ | Z] = min_c E[(μ - c)² | Z]. If [L(c), U(c)] is the interval for E[(μ - c)² | Z], then the interval
+# for the variance is [min_c L(c), min_c U(c)]. Algorithm 2 in the rejoinder of @ignatiadis2022confidence instead
+# uses U(c) at the c that minimizes L(c), which is also valid but can be larger.
 function StatsBase.fit(method::FLocalizationInterval{<:Empirikos.FittedFLocalization},
     target::Empirikos.PosteriorVariance)
 
@@ -283,10 +286,15 @@ function StatsBase.fit(method::FLocalizationInterval{<:Empirikos.FittedFLocaliza
 
     _tmp_confints = confint(method, second_moment_targets)
 
-    idx = argmin(getfield.(_tmp_confints, :lower))
+    c_lower = argmin(getfield.(_tmp_confints, :lower))
+    c_upper = argmin(getfield.(_tmp_confints, :upper))
 
-    _fit = StatsBase.fit(method, second_moment_targets[idx])
+    _fit = StatsBase.fit(method, second_moment_targets[c_lower])
+    _fit_upper = StatsBase.fit(method, second_moment_targets[c_upper])
+
     _fit = @set _fit.target = target
+    _fit = @set _fit.upper = _fit_upper.upper
+    _fit = @set _fit.g2 = _fit_upper.g2
     _fit
 end
 

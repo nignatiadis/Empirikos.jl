@@ -387,6 +387,9 @@ Type representing the posterior variance, i.e.,
 V_G[\\mu_i \\mid Z_i = z]
 ```
 
+With a [`FLocalizationInterval`](@ref), the confidence interval is based on
+``V_G[\\mu_i \\mid Z_i = z] = \\min_c E_G[(\\mu_i - c)^2 \\mid Z_i = z]``. This is Algorithm 2 in the rejoinder of
+@ignatiadis2022confidence, except that the upper end is also minimized over ``c``, which can make the interval shorter.
 """
 struct PosteriorVariance{T} <: NonlinearPosteriorTarget
     Z::T
