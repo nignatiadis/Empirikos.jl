@@ -21,6 +21,7 @@ using LogExpFunctions
 using MathOptInterface
 using MultipleTesting
 using ParameterJuMP
+using PDMats: AbstractPDMat, PDMat
 using QuadGK
 using Random
 using RangeHelpers
@@ -42,12 +43,14 @@ include("numerical_posterior.jl")
 include("compound.jl")
 include("ebayes_methods.jl")
 include("ebayes_targets.jl")
+include("pair_targets.jl")
 include("mixtures.jl")
 include("convex_priors.jl")
 include("flocalizations.jl")
 include("NPMLE.jl")
 include("samples/binomial.jl")
 include("samples/bivariate_binomial.jl")
+include("samples/multivariate_normal.jl")
 include("samples/normal.jl")
 include("samples/poisson.jl")
 include("samples/truncatedpoisson.jl")
@@ -93,6 +96,7 @@ include("datasets/PsychologyReproducibility/PsychologyReproducibility.jl")
 export EBayesSample,
     NormalSample,
     StandardNormalSample,
+    MultivariateNormalSample,
     FoldedNormalSample,
     BinomialSample,
     BivariateBinomialSample,

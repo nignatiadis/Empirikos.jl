@@ -144,3 +144,9 @@ print(DocumenterQuarto.doc(Empirikos, :NonCentralHypergeometricSample))
 #| output: asis
 print(DocumenterQuarto.doc(Empirikos, :BivariateBinomialSample))
 ```
+
+```{julia}
+#| echo: false
+#| output: asis
+print(DocumenterQuarto.doc(Empirikos, :MultivariateNormalSample))
+```

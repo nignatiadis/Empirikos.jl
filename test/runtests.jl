@@ -85,6 +85,10 @@ end
     include("test_bivariate_targets.jl")
 end
 
+@testset "Multivariate normal samples" begin
+    include("test_multivariate_normal.jl")
+end
+
 @testset "Chi-squared F localization" begin
     include("test_lord_cressie.jl")
 end
