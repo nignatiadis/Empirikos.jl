@@ -26,6 +26,10 @@ struct PriorProbabilityGreater <: LinearEBayesTarget end
 
 (::PriorProbabilityGreater)(θ::AbstractVector) = float(_difference(θ) > 0)
 
+# θ₁ - θ₂ has a Normal distribution if θ does.
+expectation(::PriorProbabilityGreater, dbn::MvNormal) =
+    ccdf(Normal(_mean_difference(dbn), sqrt(_var_difference(dbn))), 0)
+
 """
     PriorDifferenceSecondMoment() <: LinearEBayesTarget
 
@@ -47,8 +51,7 @@ struct PosteriorProbabilityGreater{T} <: BasicPosteriorTarget
 end
 
 (::PosteriorProbabilityGreater)(θ::AbstractVector) = float(_difference(θ) > 0)
-posterior_value(::PosteriorProbabilityGreater, post::MvNormal) =
-    ccdf(Normal(_mean_difference(post), sqrt(_var_difference(post))), 0)
+posterior_value(::PosteriorProbabilityGreater, post) = expectation(PriorProbabilityGreater(), post)
 
 """
     PosteriorMeanDifference(Z) <: BasicPosteriorTarget

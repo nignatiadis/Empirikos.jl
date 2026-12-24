@@ -56,6 +56,17 @@ end
           p * PosteriorMean(mvn_Z)(mvn_prior) + (1 - p) * PosteriorMean(mvn_Z)(H)
 end
 
+@testset "Prior targets for pairs" begin
+    G1, G2 = Normal(0.3, 1.5), Normal(-0.2, 0.7)
+    G = MvNormal([0.3, -0.2], Diagonal([1.5^2, 0.7^2]))
+    @test PriorProbabilityGreater()(G) ≈ quadgk(μ -> pdf(G1, μ) * cdf(G2, μ), -Inf, Inf)[1]
+
+    # Under mvn_prior, μ₁ - μ₂ ~ N(-0.1, 2 + 1 + 2 * 0.3)
+    @test PriorProbabilityGreater()(mvn_prior) ≈ ccdf(Normal(-0.1, sqrt(3.6)), 0)
+    @test PriorProbabilityGreater()(MixtureModel([mvn_prior, G], [0.3, 0.7])) ≈
+          0.3 * PriorProbabilityGreater()(mvn_prior) + 0.7 * PriorProbabilityGreater()(G)
+end
+
 @testset "Targets for pairs need two parameters" begin
     Z = MultivariateNormalSample(zeros(3), Matrix(1.0I, 3, 3))
     G = MvNormal(zeros(3), Matrix(1.0I, 3, 3))
