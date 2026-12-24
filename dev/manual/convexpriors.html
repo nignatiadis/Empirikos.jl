@@ -541,7 +541,7 @@ components[2] (prior = 0.8000): Normal{Float64}(μ=0.0, σ=2.0)</code></pre>
 </div>
 <div class="callout-body-container">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">GaussianScaleMixtureClass</span>(σs) <span class="op">&lt;:</span><span class="dt"> Empirikos.ConvexPriorClass</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Type representing the family of mixtures of Gaussians with mean <code>0</code> and standard deviations equal to <code>σs</code>. <code>GaussianScaleMixtureClass(σs)</code> represents the same class of distributions as <code>MixturePriorClass.(Normal.(0, σs))</code></p>
+<p>Type representing the family of mixtures of Gaussians with mean <code>0</code> and standard deviations equal to <code>σs</code>. <code>GaussianScaleMixtureClass(σs)</code> represents the same class of distributions as <code>MixturePriorClass.(Normal.(0, σs))</code>. If <code>σs</code> contains 0, the priors may have a point mass at 0.</p>
 <pre class="jldoctest"><code>julia&gt; gcal = GaussianScaleMixtureClass([1.0,2.0])
 GaussianScaleMixtureClass | σs = [1.0, 2.0]
 
